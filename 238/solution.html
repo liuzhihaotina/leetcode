@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeetCode 238 - 除自身以外数组的乘积</title>
+<style>
+  :root {
+    --bg: #1e1e2e;
+    --card: #282840;
+    --text: #e0e0f0;
+    --sub: #a0a0c0;
+    --accent: #f9c74f;
+    --green: #43aa8b;
+    --red: #f94144;
+    --blue: #577590;
+    --purple: #9b5de5;
+    --border: #3a3a55;
+    --pre-bg: #1a1a2e;
+    --suf-bg: #2e1a2e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    padding: 40px 20px;
+  }
+  .container { max-width: 820px; margin: 0 auto; }
+
+  h1 { font-size: 2em; color: var(--accent); margin-bottom: 4px; }
+  h1 .num { color: var(--sub); font-weight: 400; }
+  .level { display: inline-block; background: var(--green); color: #fff; padding: 2px 12px; border-radius: 5px; font-size: 0.8em; margin-left: 10px; vertical-align: middle; }
+  h2 { font-size: 1.4em; color: var(--green); margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+  h3 { font-size: 1.1em; color: var(--accent); margin: 28px 0 12px; }
+
+  .problem-card {
+    background: var(--card); border-radius: 12px; padding: 28px; margin: 20px 0;
+    border-left: 4px solid var(--accent);
+  }
+  .problem-card .title { font-size: 1.1em; margin-bottom: 12px; color: var(--accent); }
+  .example { background: #1a1a2e; border-radius: 8px; padding: 16px 20px; margin: 12px 0; font-family: "Fira Code", "Consolas", monospace; }
+  .example .in { color: var(--blue); }
+  .example .out { color: var(--green); }
+
+  .svg-wrap { text-align: center; margin: 20px 0; }
+  .svg-wrap svg { max-width: 100%; height: auto; }
+
+  .code-block {
+    background: var(--pre-bg); border-radius: 10px; padding: 20px 24px;
+    font-family: "Fira Code", "Consolas", monospace; font-size: 0.9em;
+    line-height: 1.7; overflow-x: auto; margin: 16px 0;
+    border: 1px solid var(--border);
+  }
+  .code-block .kw { color: #f9c74f; }
+  .code-block .fn { color: #43aa8b; }
+  .code-block .num { color: #f9844a; }
+  .code-block .cmt { color: #6c6c8c; }
+  .code-block .str { color: #90be6d; }
+  .code-block .op { color: #f94144; }
+
+  .insight {
+    background: rgba(249, 199, 79, 0.1); border: 1px solid rgba(249, 199, 79, 0.3);
+    border-radius: 10px; padding: 16px 20px; margin: 16px 0;
+  }
+  .insight::before { content: "💡 "; }
+
+  .step-list { margin: 12px 0; padding-left: 24px; }
+  .step-list li { margin: 8px 0; }
+
+  .complexity {
+    display: flex; gap: 16px; margin: 16px 0; flex-wrap: wrap;
+  }
+  .complexity .box {
+    flex: 1; min-width: 150px; background: var(--card);
+    border-radius: 10px; padding: 16px; text-align: center;
+    border: 1px solid var(--border);
+  }
+  .complexity .box .val { font-size: 1.6em; font-weight: 700; color: var(--accent); }
+  .complexity .box .lbl { font-size: 0.85em; color: var(--sub); margin-top: 4px; }
+
+  .formula {
+    text-align: center; font-size: 1.3em; padding: 16px;
+    background: var(--card); border-radius: 10px; margin: 16px 0;
+    font-style: italic; color: var(--accent);
+  }
+
+  .tag { display: inline-block; background: var(--blue); color: #fff; padding: 2px 10px; border-radius: 4px; font-size: 0.78em; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1><span class="num">238.</span> 除自身以外数组的乘积 <span class="level">Medium</span></h1>
+<div>
+  <span class="tag">数组</span>
+  <span class="tag">前缀积</span>
+  <span class="tag">后缀积</span>
+</div>
+
+<div class="problem-card">
+  <div class="title">题目描述</div>
+  <p>给你一个整数数组 <code>nums</code>，返回数组 <code>answer</code>，其中 <code>answer[i]</code> 等于 <code>nums</code> 中<strong>除 <code>nums[i]</code> 之外其余各元素的乘积</strong>。</p>
+  <p style="margin-top:8px;color:var(--sub);">题目数据保证任意元素的前后缀积都在 32 位整数范围内。<strong>不能使用除法</strong>，且在 O(n) 时间复杂度内完成。</p>
+  <div class="example">
+    <div class="in">输入: nums = [1, 2, 3, 4]</div>
+    <div class="out">输出: [24, 12, 8, 6]</div>
+  </div>
+  <p style="margin-top:12px;">解释：answer[0] = 2×3×4 = <strong>24</strong>（跳过 nums[0]）&nbsp;&nbsp;|&nbsp;&nbsp;answer[1] = 1×3×4 = <strong>12</strong>&nbsp;&nbsp;|&nbsp;&nbsp;answer[2] = 1×2×4 = <strong>8</strong>&nbsp;&nbsp;|&nbsp;&nbsp;answer[3] = 1×2×3 = <strong>6</strong></p>
+</div>
+
+<!-- ==================== 核心思路 ==================== -->
+<h2>一、核心思路：前缀积 × 后缀积</h2>
+
+<div class="formula">
+  answer[i] = <span style="color:#f9c74f;">pre[i]</span> × <span style="color:#43aa8b;">suf[i]</span>
+</div>
+
+<p>对于每个位置 i，把它左边所有数的乘积叫<strong style="color:#f9c74f;">「前缀积」</strong>，右边所有数的乘积叫<strong style="color:#43aa8b;">「后缀积」</strong>。两者一乘就是答案——完美绕开了当前元素。</p>
+
+<p style="color:var(--sub); margin-top:10px;"><strong>pre[i]</strong> = nums[0] × nums[1] × ... × nums[i-1]（i 左边所有数）</p>
+<p style="color:var(--sub);"><strong>suf[i]</strong> = nums[i+1] × nums[i+2] × ... × nums[n-1]（i 右边所有数）</p>
+
+<div class="svg-wrap">
+<svg viewBox="0 0 800 160" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrowPre" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#f9c74f"/></marker>
+    <marker id="arrowSuf" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#43aa8b"/></marker>
+    <linearGradient id="gPre" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f9c74f" stop-opacity="0.3"/><stop offset="100%" stop-color="#f9c74f" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gSuf" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#43aa8b" stop-opacity="0"/><stop offset="100%" stop-color="#43aa8b" stop-opacity="0.3"/></linearGradient>
+  </defs>
+  <!-- 数组元素 -->
+  <rect x="140" y="20" width="80" height="50" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="180" y="51" text-anchor="middle" fill="#e0e0f0" font-size="20" font-family="monospace">1</text>
+  <text x="180" y="15" text-anchor="middle" fill="#a0a0c0" font-size="12">i=0</text>
+
+  <rect x="230" y="20" width="80" height="50" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="3"/>
+  <text x="270" y="51" text-anchor="middle" fill="#43aa8b" font-size="20" font-family="monospace" font-weight="bold">2</text>
+  <text x="270" y="15" text-anchor="middle" fill="#43aa8b" font-size="12">i=1</text>
+
+  <rect x="320" y="20" width="80" height="50" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="360" y="51" text-anchor="middle" fill="#e0e0f0" font-size="20" font-family="monospace">3</text>
+  <text x="360" y="15" text-anchor="middle" fill="#a0a0c0" font-size="12">i=2</text>
+
+  <rect x="410" y="20" width="80" height="50" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="450" y="51" text-anchor="middle" fill="#e0e0f0" font-size="20" font-family="monospace">4</text>
+  <text x="450" y="15" text-anchor="middle" fill="#a0a0c0" font-size="12">i=3</text>
+
+  <!-- 前缀积箭头（从 0 到 i-1） -->
+  <rect x="140" y="90" width="170" height="36" rx="6" fill="url(#gPre)" opacity="0.8"/>
+  <text x="225" y="114" text-anchor="middle" fill="#f9c74f" font-size="13" font-family="monospace">左边 = nums[0] = 1</text>
+
+  <!-- 后缀积箭头（从 i+1 到 n-1） -->
+  <rect x="310" y="130" width="180" height="36" rx="6" fill="url(#gSuf)" opacity="0.8"/>
+  <text x="400" y="154" text-anchor="middle" fill="#43aa8b" font-size="13" font-family="monospace">右边 = nums[2]×nums[3] = 12</text>
+
+  <!-- 当前元素标记 -->
+  <line x1="270" y1="72" x2="270" y2="160" stroke="#43aa8b" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
+
+  <!-- 结果 -->
+  <rect x="580" y="85" width="160" height="50" rx="8" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+  <text x="660" y="108" text-anchor="middle" fill="#a0a0c0" font-size="11">answer[1]</text>
+  <text x="660" y="127" text-anchor="middle" fill="#f9c74f" font-size="18" font-family="monospace" font-weight="bold">1 × 12 = 12</text>
+
+  <!-- 中间箭头 -->
+  <line x1="490" y1="110" x2="575" y2="110" stroke="#a0a0c0" stroke-width="1.5" marker-end="url(#arrowPre)" />
+</svg>
+</div>
+<p style="text-align:center;color:var(--sub);font-size:0.9em;">以 i=1（值为 2）为例：左边只有 1，右边是 3×4=12，结果 = 1×12 = 12 ✓</p>
+
+<!-- ==================== 前缀积 ==================== -->
+<h2>二、第一步：计算前缀积数组 pre</h2>
+
+<p><code>pre[i]</code> = <strong>从位置 0 到 i-1 所有元素的乘积</strong>。pre[0] 左边没有元素，初始化为 1。</p>
+
+<div class="svg-wrap">
+<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+  <!-- 原始数组 -->
+  <text x="30" y="38" fill="#a0a0c0" font-size="13">nums</text>
+  <rect x="80" y="20" width="80" height="50" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="120" y="51" text-anchor="middle" fill="#e0e0f0" font-size="20" font-family="monospace">1</text>
+  <rect x="170" y="20" width="80" height="50" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="210" y="51" text-anchor="middle" fill="#e0e0f0" font-size="20" font-family="monospace">2</text>
+  <rect x="260" y="20" width="80" height="50" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="300" y="51" text-anchor="middle" fill="#e0e0f0" font-size="20" font-family="monospace">3</text>
+  <rect x="350" y="20" width="80" height="50" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="390" y="51" text-anchor="middle" fill="#e0e0f0" font-size="20" font-family="monospace">4</text>
+
+  <!-- 前缀积 -->
+  <text x="30" y="112" fill="#f9c74f" font-size="13">pre</text>
+  <!-- pre[0] -->
+  <rect x="80" y="95" width="80" height="50" rx="6" fill="#1a1a2e" stroke="#f9c74f" stroke-width="2"/>
+  <text x="120" y="126" text-anchor="middle" fill="#f9c74f" font-size="20" font-family="monospace">1</text>
+  <text x="120" y="162" text-anchor="middle" fill="#6c6c8c" font-size="11">左边没有元素 → 1</text>
+  <!-- pre[1] -->
+  <rect x="170" y="95" width="80" height="50" rx="6" fill="#1a1a2e" stroke="#f9c74f" stroke-width="2"/>
+  <text x="210" y="126" text-anchor="middle" fill="#f9c74f" font-size="20" font-family="monospace">1</text>
+  <text x="210" y="162" text-anchor="middle" fill="#6c6c8c" font-size="11">pre[0]×nums[0] = 1</text>
+  <!-- pre[2] -->
+  <rect x="260" y="95" width="80" height="50" rx="6" fill="#1a1a2e" stroke="#f9c74f" stroke-width="2"/>
+  <text x="300" y="126" text-anchor="middle" fill="#f9c74f" font-size="20" font-family="monospace">2</text>
+  <text x="300" y="162" text-anchor="middle" fill="#6c6c8c" font-size="11">pre[1]×nums[1] = 2</text>
+  <!-- pre[3] -->
+  <rect x="350" y="95" width="80" height="50" rx="6" fill="#1a1a2e" stroke="#f9c74f" stroke-width="2"/>
+  <text x="390" y="126" text-anchor="middle" fill="#f9c74f" font-size="20" font-family="monospace">6</text>
+  <text x="390" y="162" text-anchor="middle" fill="#6c6c8c" font-size="11">pre[2]×nums[2] = 6</text>
+
+  <!-- 递推公式 -->
+  <rect x="500" y="100" width="270" height="70" rx="8" fill="#1a1a2e" stroke="#f9c74f" stroke-width="1" stroke-dasharray="5,3"/>
+  <text x="635" y="125" text-anchor="middle" fill="#a0a0c0" font-size="12">递推公式</text>
+  <text x="635" y="150" text-anchor="middle" fill="#f9c74f" font-size="16" font-family="monospace">pre[i] = pre[i-1] × nums[i-1]</text>
+
+  <!-- 左括号 -->
+  <text x="450" y="126" fill="#6c6c8c" font-size="16" font-family="monospace">←</text>
+</svg>
+</div>
+
+<div class="insight">
+  <strong>怎么算的？</strong>从 i=1 开始，每个 pre[i] = 上一个前缀积 × 左边那个数。<br>
+  就像排队传东西：每个人都拿着「前面所有人已经传过来的东西」，再把自己左边的数乘进去，传给下一个人。
+</div>
+
+<!-- ==================== 后缀积 ==================== -->
+<h2>三、第二步：计算后缀积数组 suf</h2>
+
+<p><code>suf[i]</code> = <strong>从位置 i+1 到 n-1 所有元素的乘积</strong>。这次<strong>从右往左</strong>遍历。</p>
+
+<div class="svg-wrap">
+<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+  <text x="30" y="38" fill="#a0a0c0" font-size="13">nums</text>
+  <rect x="80" y="20" width="80" height="50" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="120" y="51" text-anchor="middle" fill="#e0e0f0" font-size="20" font-family="monospace">1</text>
+  <rect x="170" y="20" width="80" height="50" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="210" y="51" text-anchor="middle" fill="#e0e0f0" font-size="20" font-family="monospace">2</text>
+  <rect x="260" y="20" width="80" height="50" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="300" y="51" text-anchor="middle" fill="#e0e0f0" font-size="20" font-family="monospace">3</text>
+  <rect x="350" y="20" width="80" height="50" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="390" y="51" text-anchor="middle" fill="#e0e0f0" font-size="20" font-family="monospace">4</text>
+
+  <!-- 后缀积 -->
+  <text x="30" y="112" fill="#43aa8b" font-size="13">suf</text>
+  <rect x="80" y="95" width="80" height="50" rx="6" fill="#1e2e1e" stroke="#43aa8b" stroke-width="2"/>
+  <text x="120" y="126" text-anchor="middle" fill="#43aa8b" font-size="20" font-family="monospace">24</text>
+  <text x="120" y="162" text-anchor="middle" fill="#6c6c8c" font-size="11">suf[1]×nums[1]=24</text>
+
+  <rect x="170" y="95" width="80" height="50" rx="6" fill="#1e2e1e" stroke="#43aa8b" stroke-width="2"/>
+  <text x="210" y="126" text-anchor="middle" fill="#43aa8b" font-size="20" font-family="monospace">12</text>
+  <text x="210" y="162" text-anchor="middle" fill="#6c6c8c" font-size="11">suf[2]×nums[2]=12</text>
+
+  <rect x="260" y="95" width="80" height="50" rx="6" fill="#1e2e1e" stroke="#43aa8b" stroke-width="2"/>
+  <text x="300" y="126" text-anchor="middle" fill="#43aa8b" font-size="20" font-family="monospace">4</text>
+  <text x="300" y="162" text-anchor="middle" fill="#6c6c8c" font-size="11">suf[3]×nums[3]=4</text>
+
+  <rect x="350" y="95" width="80" height="50" rx="6" fill="#1e2e1e" stroke="#43aa8b" stroke-width="2"/>
+  <text x="390" y="126" text-anchor="middle" fill="#43aa8b" font-size="20" font-family="monospace">1</text>
+  <text x="390" y="162" text-anchor="middle" fill="#6c6c8c" font-size="11">右边没有元素 → 1</text>
+
+  <!-- 递推 -->
+  <rect x="500" y="100" width="270" height="70" rx="8" fill="#1e2e1e" stroke="#43aa8b" stroke-width="1" stroke-dasharray="5,3"/>
+  <text x="635" y="125" text-anchor="middle" fill="#a0a0c0" font-size="12">递推公式（从右往左）</text>
+  <text x="635" y="150" text-anchor="middle" fill="#43aa8b" font-size="16" font-family="monospace">suf[i] = suf[i+1] × nums[i+1]</text>
+
+  <text x="450" y="126" fill="#6c6c8c" font-size="16" font-family="monospace">←</text>
+</svg>
+</div>
+
+<!-- ==================== 合并 ==================== -->
+<h2>四、第三步：pre[i] × suf[i] 得到答案</h2>
+
+<div class="svg-wrap">
+<svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+  <!-- pre 行 -->
+  <text x="15" y="42" fill="#f9c74f" font-size="14" font-weight="bold">pre</text>
+  <rect x="55" y="22" width="90" height="44" rx="6" fill="#1a1a2e" stroke="#f9c74f" stroke-width="2"/>
+  <text x="100" y="50" text-anchor="middle" fill="#f9c74f" font-size="20" font-family="monospace">1</text>
+  <rect x="155" y="22" width="90" height="44" rx="6" fill="#1a1a2e" stroke="#f9c74f" stroke-width="2"/>
+  <text x="200" y="50" text-anchor="middle" fill="#f9c74f" font-size="20" font-family="monospace">1</text>
+  <rect x="255" y="22" width="90" height="44" rx="6" fill="#1a1a2e" stroke="#f9c74f" stroke-width="2"/>
+  <text x="300" y="50" text-anchor="middle" fill="#f9c74f" font-size="20" font-family="monospace">2</text>
+  <rect x="355" y="22" width="90" height="44" rx="6" fill="#1a1a2e" stroke="#f9c74f" stroke-width="2"/>
+  <text x="400" y="50" text-anchor="middle" fill="#f9c74f" font-size="20" font-family="monospace">6</text>
+
+  <!-- × 符号 -->
+  <text x="465" y="95" text-anchor="middle" fill="#a0a0c0" font-size="24" font-weight="bold">×</text>
+
+  <!-- suf 行 -->
+  <text x="15" y="122" fill="#43aa8b" font-size="14" font-weight="bold">suf</text>
+  <rect x="55" y="102" width="90" height="44" rx="6" fill="#1e2e1e" stroke="#43aa8b" stroke-width="2"/>
+  <text x="100" y="130" text-anchor="middle" fill="#43aa8b" font-size="20" font-family="monospace">24</text>
+  <rect x="155" y="102" width="90" height="44" rx="6" fill="#1e2e1e" stroke="#43aa8b" stroke-width="2"/>
+  <text x="200" y="130" text-anchor="middle" fill="#43aa8b" font-size="20" font-family="monospace">12</text>
+  <rect x="255" y="102" width="90" height="44" rx="6" fill="#1e2e1e" stroke="#43aa8b" stroke-width="2"/>
+  <text x="300" y="130" text-anchor="middle" fill="#43aa8b" font-size="20" font-family="monospace">4</text>
+  <rect x="355" y="102" width="90" height="44" rx="6" fill="#1e2e1e" stroke="#43aa8b" stroke-width="2"/>
+  <text x="400" y="130" text-anchor="middle" fill="#43aa8b" font-size="20" font-family="monospace">1</text>
+
+  <!-- = 符号 -->
+  <text x="465" y="175" text-anchor="middle" fill="#a0a0c0" font-size="24" font-weight="bold">=</text>
+
+  <!-- answer 行 -->
+  <text x="15" y="205" fill="#f9c74f" font-size="14" font-weight="bold">ans</text>
+  <rect x="55" y="185" width="90" height="44" rx="8" fill="#282840" stroke="#f9c74f" stroke-width="3"/>
+  <text x="100" y="213" text-anchor="middle" fill="#f9c74f" font-size="20" font-family="monospace" font-weight="bold">24</text>
+  <rect x="155" y="185" width="90" height="44" rx="8" fill="#282840" stroke="#f9c74f" stroke-width="3"/>
+  <text x="200" y="213" text-anchor="middle" fill="#f9c74f" font-size="20" font-family="monospace" font-weight="bold">12</text>
+  <rect x="255" y="185" width="90" height="44" rx="8" fill="#282840" stroke="#f9c74f" stroke-width="3"/>
+  <text x="300" y="213" text-anchor="middle" fill="#f9c74f" font-size="20" font-family="monospace" font-weight="bold">8</text>
+  <rect x="355" y="185" width="90" height="44" rx="8" fill="#282840" stroke="#f9c74f" stroke-width="3"/>
+  <text x="400" y="213" text-anchor="middle" fill="#f9c74f" font-size="20" font-family="monospace" font-weight="bold">6</text>
+
+  <!-- 验证文字 -->
+  <text x="100" y="260" text-anchor="middle" fill="#6c6c8c" font-size="11">1×24</text>
+  <text x="200" y="260" text-anchor="middle" fill="#6c6c8c" font-size="11">1×12</text>
+  <text x="300" y="260" text-anchor="middle" fill="#6c6c8c" font-size="11">2×4</text>
+  <text x="400" y="260" text-anchor="middle" fill="#6c6c8c" font-size="11">6×1</text>
+
+  <!-- 拉链示意图 -->
+  <line x1="100" y1="66" x2="100" y2="102" stroke="#a0a0c0" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="200" y1="66" x2="200" y2="102" stroke="#a0a0c0" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="300" y1="66" x2="300" y2="102" stroke="#a0a0c0" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="400" y1="66" x2="400" y2="102" stroke="#a0a0c0" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+  <!-- 拉链一对一对 -->
+  <line x1="100" y1="146" x2="100" y2="185" stroke="#a0a0c0" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="200" y1="146" x2="200" y2="185" stroke="#a0a0c0" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="300" y1="146" x2="300" y2="185" stroke="#a0a0c0" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="400" y1="146" x2="400" y2="185" stroke="#a0a0c0" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+  <text x="520" y="140" fill="#a0a0c0" font-size="13">每一列上下相乘</text>
+  <text x="520" y="162" fill="#a0a0c0" font-size="13">就是最终答案</text>
+  <text x="520" y="195" fill="#f9c74f" font-size="16" font-family="monospace" font-weight="bold">pre[i] × suf[i]</text>
+</svg>
+</div>
+
+<!-- ==================== 代码讲解 ==================== -->
+<h2>五、代码逐行讲解</h2>
+
+<div class="code-block">
+<pre><span class="kw">class</span> <span class="fn">Solution</span>:
+    <span class="kw">def</span> <span class="fn">productExceptSelf</span>(<span class="kw">self</span>, nums: List[<span class="kw">int</span>]) -> List[<span class="kw">int</span>]:
+        <span class="cmt"># 1. 初始化</span>
+        n = <span class="fn">len</span>(nums)
+
+        <span class="cmt"># 2. 前缀积：pre[i] = nums[0]×...×nums[i-1]</span>
+        pre = [<span class="num">1</span>] * n                    <span class="cmt"># 全填 1，pre[0] 默认就是 1</span>
+        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, n):           <span class="cmt"># 从第 2 个元素开始</span>
+            pre[i] = pre[i - <span class="num">1</span>] * nums[i - <span class="num">1</span>]
+            <span class="cmt">#         ↑上一轮前缀积  ↑左边那个数</span>
+
+        <span class="cmt"># 3. 后缀积：suf[i] = nums[i+1]×...×nums[n-1]</span>
+        suf = [<span class="num">1</span>] * n                    <span class="cmt"># 全填 1，suf[n-1] 默认就是 1</span>
+        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n - <span class="num">2</span>, -<span class="num">1</span>, -<span class="num">1</span>):  <span class="cmt"># 从倒数第 2 个到第 0 个</span>
+            suf[i] = suf[i + <span class="num">1</span>] * nums[i + <span class="num">1</span>]
+            <span class="cmt">#         ↑下一轮后缀积  ↑右边那个数</span>
+
+        <span class="cmt"># 4. 对应相乘</span>
+        <span class="kw">return</span> [p * s <span class="kw">for</span> p, s <span class="kw">in</span> <span class="fn">zip</span>(pre, suf)]</pre>
+</div>
+
+<h3>关键细节</h3>
+
+<div class="step-list">
+  <li><strong>pre[0] = 1：</strong>最左边元素没有「左边」，前缀积就是 1（乘法的单位元）</li>
+  <li><strong>suf[n-1] = 1：</strong>最右边元素没有「右边」，后缀积也是 1</li>
+  <li><strong>递推：</strong>pre[i] 不用每次从头乘——它 = pre[i-1]（上一轮算好的前缀积） × nums[i-1]（刚跨过去的那个数）</li>
+  <li><strong>后缀从右往左：</strong>suf[i] = suf[i+1] × nums[i+1]，刚好对称</li>
+  <li><strong>zip 配对：</strong><code>zip(pre, suf)</code> 把两个数组一对一配对，(p, s) 依次取出来相乘</li>
+</div>
+
+<!-- ==================== 优化 ==================== -->
+<h2>六、进阶：空间优化（O(1) 额外空间）</h2>
+<p>如果面试官追问"能不能不用额外数组？"，可以在 answer 数组上直接操作：</p>
+
+<div class="code-block">
+<pre><span class="kw">def</span> <span class="fn">productExceptSelf</span>(<span class="kw">self</span>, nums):
+    n = <span class="fn">len</span>(nums)
+    ans = [<span class="num">1</span>] * n
+
+    <span class="cmt"># 先从左往右，ans[i] 暂存前缀积</span>
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, n):
+        ans[i] = ans[i - <span class="num">1</span>] * nums[i - <span class="num">1</span>]
+
+    <span class="cmt"># 再从右往左，用一个变量 R 记录后缀积，边乘边更新 ans</span>
+    R = <span class="num">1</span>
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n - <span class="num">1</span>, -<span class="num">1</span>, -<span class="num">1</span>):
+        ans[i] = ans[i] * R      <span class="cmt"># 前缀积 × 后缀积</span>
+        R = R * nums[i]           <span class="cmt"># 更新后缀积（给下一个位置用）</span>
+    <span class="kw">return</span> ans</pre>
+</div>
+
+<div class="insight">
+  这里 <code>R</code> 变量滚动记录后缀积，省掉了整个 suf 数组。输出数组不算额外空间，所以是 O(1)。
+</div>
+
+<!-- ==================== 复杂度 ==================== -->
+<h2>七、复杂度分析</h2>
+<div class="complexity">
+  <div class="box">
+    <div class="val">O(n)</div>
+    <div class="lbl">时间复杂度</div>
+    <div style="margin-top:8px;color:var(--sub);font-size:0.8em;">遍历数组 2 次 + zip 合并 1 次</div>
+  </div>
+  <div class="box">
+    <div class="val">O(n)</div>
+    <div class="lbl">空间复杂度</div>
+    <div style="margin-top:8px;color:var(--sub);font-size:0.8em;">pre + suf 两个辅助数组</div>
+  </div>
+  <div class="box">
+    <div class="val">O(1)</div>
+    <div class="lbl">优化后空间</div>
+    <div style="margin-top:8px;color:var(--sub);font-size:0.8em;">滚动变量替代 suf 数组</div>
+  </div>
+</div>
+
+<!-- ==================== 小结 ==================== -->
+<h2>八、一句话总结</h2>
+
+<div class="problem-card" style="border-left-color: var(--purple);">
+  <p style="font-size:1.1em; text-align:center;">
+    每个位置的答案 = <strong style="color:#f9c74f;">左边所有数的积</strong> × <strong style="color:#43aa8b;">右边所有数的积</strong><br>
+    左边从左往右递推，右边从右往左递推，最后<strong>逐位相乘</strong>。
+  </p>
+</div>
+
+<p style="text-align:center;color:var(--sub);margin-top:40px;font-size:0.85em;">
+  LeetCode 238 · Product of Array Except Self · 2026-08-02
+</p>
+
+</div>
+</body>
+</html>
