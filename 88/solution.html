@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeetCode 88 - 合并两个有序数组</title>
+<style>
+  :root {
+    --bg: #1e1e2e;
+    --card: #282840;
+    --text: #e0e0f0;
+    --sub: #a0a0c0;
+    --accent: #f9c74f;
+    --green: #43aa8b;
+    --red: #f94144;
+    --blue: #577590;
+    --purple: #9b5de5;
+    --border: #3a3a55;
+    --pre-bg: #1a1a2e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    padding: 40px 20px;
+  }
+  .container { max-width: 820px; margin: 0 auto; }
+
+  h1 { font-size: 2em; color: var(--accent); margin-bottom: 4px; }
+  h1 .num { color: var(--sub); font-weight: 400; }
+  .level { display: inline-block; background: var(--green); color: #fff; padding: 2px 12px; border-radius: 5px; font-size: 0.8em; margin-left: 10px; vertical-align: middle; }
+  .level.easy { background: var(--green); }
+  h2 { font-size: 1.4em; color: var(--green); margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+  h3 { font-size: 1.1em; color: var(--accent); margin: 28px 0 12px; }
+
+  .problem-card {
+    background: var(--card); border-radius: 12px; padding: 28px; margin: 20px 0;
+    border-left: 4px solid var(--accent);
+  }
+  .problem-card .title { font-size: 1.1em; margin-bottom: 12px; color: var(--accent); }
+  .example { background: #1a1a2e; border-radius: 8px; padding: 16px 20px; margin: 12px 0; font-family: "Fira Code", "Consolas", monospace; }
+  .example .in { color: var(--blue); }
+  .example .out { color: var(--green); }
+
+  .svg-wrap { text-align: center; margin: 20px 0; }
+  .svg-wrap svg { max-width: 100%; height: auto; }
+
+  .code-block {
+    background: var(--pre-bg); border-radius: 10px; padding: 20px 24px;
+    font-family: "Fira Code", "Consolas", monospace; font-size: 0.9em;
+    line-height: 1.7; overflow-x: auto; margin: 16px 0;
+    border: 1px solid var(--border);
+  }
+  .code-block .kw { color: #f9c74f; }
+  .code-block .fn { color: #43aa8b; }
+  .code-block .num { color: #f9844a; }
+  .code-block .cmt { color: #6c6c8c; }
+  .code-block .str { color: #90be6d; }
+  .code-block .op { color: #f94144; }
+
+  .insight {
+    background: rgba(249, 199, 79, 0.1); border: 1px solid rgba(249, 199, 79, 0.3);
+    border-radius: 10px; padding: 16px 20px; margin: 16px 0;
+  }
+  .insight::before { content: "💡 "; }
+
+  .step-list { margin: 12px 0; padding-left: 24px; }
+  .step-list li { margin: 8px 0; }
+
+  .complexity {
+    display: flex; gap: 16px; margin: 16px 0; flex-wrap: wrap;
+  }
+  .complexity .box {
+    flex: 1; min-width: 150px; background: var(--card);
+    border-radius: 10px; padding: 16px; text-align: center;
+    border: 1px solid var(--border);
+  }
+  .complexity .box .val { font-size: 1.6em; font-weight: 700; color: var(--accent); }
+  .complexity .box .lbl { font-size: 0.85em; color: var(--sub); margin-top: 4px; }
+
+  .formula {
+    text-align: center; font-size: 1.3em; padding: 16px;
+    background: var(--card); border-radius: 10px; margin: 16px 0;
+    font-style: italic; color: var(--accent);
+  }
+
+  .tag { display: inline-block; background: var(--blue); color: #fff; padding: 2px 10px; border-radius: 4px; font-size: 0.78em; margin-right: 6px; }
+
+  .warn {
+    background: rgba(249, 65, 68, 0.08); border: 1px solid rgba(249, 65, 68, 0.25);
+    border-radius: 10px; padding: 16px 20px; margin: 16px 0;
+  }
+  .warn::before { content: "⚠️ "; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1><span class="num">88.</span> 合并两个有序数组 <span class="level easy">Easy</span></h1>
+<div>
+  <span class="tag">数组</span>
+  <span class="tag">双指针</span>
+  <span class="tag">逆向思维</span>
+</div>
+
+<div class="problem-card">
+  <div class="title">题目描述</div>
+  <p>给你两个<strong>有序</strong>整数数组 nums1 和 nums2，要将 nums2 合并到 nums1 中使 nums1 成为一个有序数组。</p>
+  <p style="margin-top:8px;color:var(--sub);">nums1 初始长度为 m + n，前 m 个是有效元素，后 n 个位置用 0 填充占位。nums2 长度为 n。</p>
+  <div class="example">
+    <div class="in">输入: nums1 = [1, 2, 3, 0, 0, 0], m = 3</div>
+    <div class="in">     nums2 = [2, 5, 6],        n = 3</div>
+    <div class="out">输出: [1, 2, 2, 3, 5, 6]</div>
+  </div>
+  <p style="margin-top:12px;color:var(--sub);">说明：nums1 末尾的 3 个 0 只是占位符，要被 nums2 的元素替代，最终 nums1 本身变为合并后的有序数组。</p>
+</div>
+
+<!-- ==================== 核心思路 ==================== -->
+<h2>一、核心思路：逆向双指针，从后往前填</h2>
+
+<div class="formula">
+  从尾部开始，<span style="color:#f9c74f;">谁大谁去末尾</span>
+</div>
+
+<p>常规思路是从前往后合并——但那样会把 nums1 中还没处理的数据覆盖掉。换个方向：<strong>从后往前</strong>，三根指针指向两个数组的尾部和最终位置，大的数放到尾部，完美避开覆盖问题。</p>
+
+<div class="svg-wrap">
+<svg viewBox="0 0 800 230" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrowP1" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto"><path d="M8,0 L0,3 L8,6 Z" fill="#f9c74f"/></marker>
+    <marker id="arrowP2" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto"><path d="M8,0 L0,3 L8,6 Z" fill="#43aa8b"/></marker>
+    <marker id="arrowP" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto"><path d="M8,0 L0,3 L8,6 Z" fill="#f94144"/></marker>
+  </defs>
+
+  <!-- nums1 行 -->
+  <text x="20" y="42" fill="#f9c74f" font-size="14" font-weight="bold">nums1</text>
+
+  <!-- 有效部分 -->
+  <rect x="90" y="20" width="64" height="44" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="122" y="48" text-anchor="middle" fill="#e0e0f0" font-size="18" font-family="monospace">1</text>
+  <rect x="162" y="20" width="64" height="44" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="194" y="48" text-anchor="middle" fill="#e0e0f0" font-size="18" font-family="monospace">2</text>
+  <rect x="234" y="20" width="64" height="44" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="3"/>
+  <text x="266" y="48" text-anchor="middle" fill="#f9c74f" font-size="18" font-family="monospace" font-weight="bold">3</text>
+
+  <!-- 占位 0 -->
+  <rect x="306" y="20" width="64" height="44" rx="6" fill="#1a1a2e" stroke="#3a3a55" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="338" y="48" text-anchor="middle" fill="#6c6c8c" font-size="18" font-family="monospace">0</text>
+  <rect x="378" y="20" width="64" height="44" rx="6" fill="#1a1a2e" stroke="#3a3a55" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="410" y="48" text-anchor="middle" fill="#6c6c8c" font-size="18" font-family="monospace">0</text>
+  <rect x="450" y="20" width="64" height="44" rx="6" fill="#1a1a2e" stroke="#f94144" stroke-width="3" stroke-dasharray="5,3"/>
+  <text x="482" y="48" text-anchor="middle" fill="#f94144" font-size="18" font-family="monospace" font-weight="bold">0</text>
+
+  <!-- p1 指针 -->
+  <text x="246" y="12" text-anchor="middle" fill="#f9c74f" font-size="12">p1=2</text>
+  <line x1="266" y1="64" x2="266" y2="80" stroke="#f9c74f" stroke-width="2"/>
+
+  <!-- p 指针 -->
+  <text x="482" y="70" text-anchor="middle" fill="#f94144" font-size="12">p=5</text>
+
+  <!-- nums2 行 -->
+  <text x="20" y="130" fill="#43aa8b" font-size="14" font-weight="bold">nums2</text>
+  <rect x="90" y="108" width="64" height="44" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="122" y="136" text-anchor="middle" fill="#e0e0f0" font-size="18" font-family="monospace">2</text>
+  <rect x="162" y="108" width="64" height="44" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="194" y="136" text-anchor="middle" fill="#e0e0f0" font-size="18" font-family="monospace">5</text>
+  <rect x="234" y="108" width="64" height="44" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="3"/>
+  <text x="266" y="136" text-anchor="middle" fill="#43aa8b" font-size="18" font-family="monospace" font-weight="bold">6</text>
+
+  <!-- p2 指针 -->
+  <text x="246" y="100" text-anchor="middle" fill="#43aa8b" font-size="12">p2=2</text>
+  <line x1="266" y1="152" x2="266" y2="168" stroke="#43aa8b" stroke-width="2"/>
+
+  <!-- 比较说明 -->
+  <rect x="560" y="80" width="210" height="60" rx="8" fill="#1a1a2e" stroke="#577590" stroke-width="1"/>
+  <text x="665" y="105" text-anchor="middle" fill="#a0a0c0" font-size="12">当前比较</text>
+  <text x="665" y="130" text-anchor="middle" fill="#e0e0f0" font-size="16" font-family="monospace">nums1[2]=3 vs nums2[2]=6</text>
+
+  <!-- 说明文字 -->
+  <text x="665" y="185" text-anchor="middle" fill="#6c6c8c" font-size="12">p1 指向 nums1 有效元素末尾</text>
+  <text x="665" y="205" text-anchor="middle" fill="#6c6c8c" font-size="12">p2 指向 nums2 末尾</text>
+  <text x="665" y="225" text-anchor="middle" fill="#6c6c8c" font-size="12">p 指向最终写入位置</text>
+</svg>
+</div>
+<p style="text-align:center;color:var(--sub);font-size:0.9em;">三根指针各司其职：p1 管 nums1 剩余元素，p2 管 nums2 剩余元素，p 管下次写哪</p>
+
+<div class="warn">
+  <strong>为什么不能从前往后？</strong>如果从左往右合并，把一个小数放到 nums1[0] 时，会覆盖掉还没处理的 nums1 元素。从后往前则不存在这个问题——nums1 末尾全是没用到的 0，随便覆盖。
+</div>
+
+<!-- ==================== 逐步演示 ==================== -->
+<h2>二、逐步演示：4 步合并完成</h2>
+<p>以 <code>nums1 = [1,2,3,0,0,0]</code>，<code>nums2 = [2,5,6]</code> 为例，看每一步发生了什么：</p>
+
+<h3>第 1 步：nums2[2]=6 &gt; nums1[2]=3，6 放到 p=5</h3>
+
+<div class="svg-wrap">
+<svg viewBox="0 0 780 210" xmlns="http://www.w3.org/2000/svg">
+  <!-- nums1 -->
+  <text x="10" y="38" fill="#a0a0c0" font-size="12">nums1</text>
+  <rect x="60" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="95" y="43" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">1</text>
+  <rect x="138" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="173" y="43" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">2</text>
+  <rect x="216" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#f9c74f" stroke-width="3"/>
+  <text x="251" y="43" text-anchor="middle" fill="#f9c74f" font-size="16" font-family="monospace" font-weight="bold">3</text>
+  <rect x="294" y="18" width="70" height="40" rx="5" fill="#1a1a2e" stroke="#3a3a55" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="329" y="43" text-anchor="middle" fill="#6c6c8c" font-size="16" font-family="monospace">0</text>
+  <rect x="372" y="18" width="70" height="40" rx="5" fill="#1a1a2e" stroke="#3a3a55" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="407" y="43" text-anchor="middle" fill="#6c6c8c" font-size="16" font-family="monospace">0</text>
+  <rect x="450" y="18" width="70" height="40" rx="5" fill="#1a1a2e" stroke="#f94144" stroke-width="2"/>
+  <text x="485" y="43" text-anchor="middle" fill="#f94144" font-size="16" font-family="monospace">→ 6</text>
+
+  <text x="251" y="10" text-anchor="middle" fill="#f9c74f" font-size="11">p1=2</text>
+  <text x="485" y="10" text-anchor="middle" fill="#f94144" font-size="11">p=5</text>
+
+  <!-- nums2 -->
+  <text x="10" y="90" fill="#a0a0c0" font-size="12">nums2</text>
+  <rect x="60" y="70" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="95" y="95" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">2</text>
+  <rect x="138" y="70" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="173" y="95" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">5</text>
+  <rect x="216" y="70" width="70" height="40" rx="5" fill="#282840" stroke="#43aa8b" stroke-width="3"/>
+  <text x="251" y="95" text-anchor="middle" fill="#43aa8b" font-size="16" font-family="monospace" font-weight="bold">6</text>
+
+  <text x="251" y="63" text-anchor="middle" fill="#43aa8b" font-size="11">p2=2</text>
+
+  <!-- 判断说明 -->
+  <rect x="560" y="30" width="200" height="55" rx="8" fill="#1a1a2e" stroke="#43aa8b" stroke-width="1.5"/>
+  <text x="660" y="52" text-anchor="middle" fill="#a0a0c0" font-size="12">nums2[2]=6 &gt; nums1[2]=3</text>
+  <text x="660" y="74" text-anchor="middle" fill="#43aa8b" font-size="14" font-family="monospace">走 else：填入 6</text>
+
+  <!-- 大箭头 -->
+  <line x1="251" y1="110" x2="251" y2="140" stroke="#43aa8b" stroke-width="1.5" marker-end="url(#arrowA1)"/>
+  <line x1="251" y1="140" x2="485" y2="140" stroke="#43aa8b" stroke-width="1.5"/>
+  <line x1="485" y1="140" x2="485" y2="58" stroke="#43aa8b" stroke-width="1.5"/>
+  <defs>
+    <marker id="arrowA1" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto"><path d="M0,0 L6,2.5 L0,5 Z" fill="#43aa8b"/></marker>
+  </defs>
+
+  <text x="360" y="155" text-anchor="middle" fill="#6c6c8c" font-size="11">6 写入 nums1[5]，然后 p2-- → 1，p-- → 4</text>
+</svg>
+</div>
+
+<h3>第 2 步：nums2[1]=5 &gt; nums1[2]=3，5 放到 p=4</h3>
+
+<div class="svg-wrap">
+<svg viewBox="0 0 780 210" xmlns="http://www.w3.org/2000/svg">
+  <text x="10" y="38" fill="#a0a0c0" font-size="12">nums1</text>
+  <rect x="60" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="95" y="43" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">1</text>
+  <rect x="138" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="173" y="43" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">2</text>
+  <rect x="216" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#f9c74f" stroke-width="3"/>
+  <text x="251" y="43" text-anchor="middle" fill="#f9c74f" font-size="16" font-family="monospace" font-weight="bold">3</text>
+  <rect x="294" y="18" width="70" height="40" rx="5" fill="#1a1a2e" stroke="#3a3a55" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="329" y="43" text-anchor="middle" fill="#6c6c8c" font-size="16" font-family="monospace">0</text>
+  <rect x="372" y="18" width="70" height="40" rx="5" fill="#1a1a2e" stroke="#f94144" stroke-width="2"/>
+  <text x="407" y="43" text-anchor="middle" fill="#f94144" font-size="16" font-family="monospace">→ 5</text>
+  <rect x="450" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+  <text x="485" y="43" text-anchor="middle" fill="#43aa8b" font-size="16" font-family="monospace">6</text>
+
+  <text x="251" y="10" text-anchor="middle" fill="#f9c74f" font-size="11">p1=2</text>
+  <text x="407" y="10" text-anchor="middle" fill="#f94144" font-size="11">p=4</text>
+
+  <text x="10" y="90" fill="#a0a0c0" font-size="12">nums2</text>
+  <rect x="60" y="70" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="95" y="95" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">2</text>
+  <rect x="138" y="70" width="70" height="40" rx="5" fill="#282840" stroke="#43aa8b" stroke-width="3"/>
+  <text x="173" y="95" text-anchor="middle" fill="#43aa8b" font-size="16" font-family="monospace" font-weight="bold">5</text>
+  <rect x="216" y="70" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="251" y="95" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">6</text>
+
+  <text x="173" y="63" text-anchor="middle" fill="#43aa8b" font-size="11">p2=1</text>
+
+  <rect x="560" y="30" width="200" height="55" rx="8" fill="#1a1a2e" stroke="#43aa8b" stroke-width="1.5"/>
+  <text x="660" y="52" text-anchor="middle" fill="#a0a0c0" font-size="12">nums2[1]=5 &gt; nums1[2]=3</text>
+  <text x="660" y="74" text-anchor="middle" fill="#43aa8b" font-size="14" font-family="monospace">走 else：填入 5</text>
+
+  <text x="360" y="155" text-anchor="middle" fill="#6c6c8c" font-size="11">5 写入 nums1[4]，然后 p2-- → 0，p-- → 3</text>
+</svg>
+</div>
+
+<h3>第 3 步：nums1[2]=3 &gt; nums2[0]=2，3 放到 p=3</h3>
+
+<div class="svg-wrap">
+<svg viewBox="0 0 780 210" xmlns="http://www.w3.org/2000/svg">
+  <text x="10" y="38" fill="#a0a0c0" font-size="12">nums1</text>
+  <rect x="60" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="95" y="43" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">1</text>
+  <rect x="138" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="173" y="43" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">2</text>
+  <rect x="216" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#f9c74f" stroke-width="3"/>
+  <text x="251" y="43" text-anchor="middle" fill="#f9c74f" font-size="16" font-family="monospace" font-weight="bold">3</text>
+  <rect x="294" y="18" width="70" height="40" rx="5" fill="#1a1a2e" stroke="#f94144" stroke-width="2"/>
+  <text x="329" y="43" text-anchor="middle" fill="#f94144" font-size="16" font-family="monospace">→ 3</text>
+  <rect x="372" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+  <text x="407" y="43" text-anchor="middle" fill="#43aa8b" font-size="16" font-family="monospace">5</text>
+  <rect x="450" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="485" y="43" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">6</text>
+
+  <text x="251" y="10" text-anchor="middle" fill="#f9c74f" font-size="11">p1=2</text>
+  <text x="329" y="10" text-anchor="middle" fill="#f94144" font-size="11">p=3</text>
+
+  <text x="10" y="90" fill="#a0a0c0" font-size="12">nums2</text>
+  <rect x="60" y="70" width="70" height="40" rx="5" fill="#282840" stroke="#43aa8b" stroke-width="3"/>
+  <text x="95" y="95" text-anchor="middle" fill="#43aa8b" font-size="16" font-family="monospace" font-weight="bold">2</text>
+  <rect x="138" y="70" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="173" y="95" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">5</text>
+  <rect x="216" y="70" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="251" y="95" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">6</text>
+
+  <text x="95" y="63" text-anchor="middle" fill="#43aa8b" font-size="11">p2=0</text>
+
+  <rect x="560" y="30" width="200" height="55" rx="8" fill="#1a1a2e" stroke="#f9c74f" stroke-width="1.5"/>
+  <text x="660" y="52" text-anchor="middle" fill="#a0a0c0" font-size="12">nums1[2]=3 &gt; nums2[0]=2</text>
+  <text x="660" y="74" text-anchor="middle" fill="#f9c74f" font-size="14" font-family="monospace">走 if：填入 3</text>
+
+  <text x="360" y="155" text-anchor="middle" fill="#6c6c8c" font-size="11">3 写入 nums1[3]，然后 p1-- → 1，p-- → 2</text>
+</svg>
+</div>
+
+<h3>第 4 步：nums1[1]=2 ≤ nums2[0]=2，2 放到 p=2</h3>
+
+<div class="svg-wrap">
+<svg viewBox="0 0 780 210" xmlns="http://www.w3.org/2000/svg">
+  <text x="10" y="38" fill="#a0a0c0" font-size="12">nums1</text>
+  <rect x="60" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="95" y="43" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">1</text>
+  <rect x="138" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+  <text x="173" y="43" text-anchor="middle" fill="#f9c74f" font-size="16" font-family="monospace">2</text>
+  <rect x="216" y="18" width="70" height="40" rx="5" fill="#1a1a2e" stroke="#f94144" stroke-width="2"/>
+  <text x="251" y="43" text-anchor="middle" fill="#f94144" font-size="16" font-family="monospace">→ 2</text>
+  <rect x="294" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="329" y="43" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">3</text>
+  <rect x="372" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="407" y="43" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">5</text>
+  <rect x="450" y="18" width="70" height="40" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+  <text x="485" y="43" text-anchor="middle" fill="#a0a0c0" font-size="16" font-family="monospace">6</text>
+
+  <text x="173" y="10" text-anchor="middle" fill="#f9c74f" font-size="11">p1=1</text>
+  <text x="251" y="10" text-anchor="middle" fill="#f94144" font-size="11">p=2</text>
+
+  <text x="10" y="90" fill="#a0a0c0" font-size="12">nums2</text>
+  <rect x="60" y="70" width="70" height="40" rx="5" fill="#282840" stroke="#43aa8b" stroke-width="3"/>
+  <text x="95" y="95" text-anchor="middle" fill="#43aa8b" font-size="16" font-family="monospace" font-weight="bold">2</text>
+
+  <text x="95" y="63" text-anchor="middle" fill="#43aa8b" font-size="11">p2=0</text>
+
+  <rect x="560" y="30" width="200" height="55" rx="8" fill="#1a1a2e" stroke="#43aa8b" stroke-width="1.5"/>
+  <text x="660" y="52" text-anchor="middle" fill="#a0a0c0" font-size="12">nums1[1]=2 ≤ nums2[0]=2</text>
+  <text x="660" y="74" text-anchor="middle" fill="#43aa8b" font-size="14" font-family="monospace">走 else：填入 2</text>
+
+  <text x="360" y="155" text-anchor="middle" fill="#6c6c8c" font-size="11">2 写入 nums1[2]，然后 p2-- → -1，循环结束！</text>
+</svg>
+</div>
+
+<h3>最终结果</h3>
+
+<div class="svg-wrap">
+<svg viewBox="0 0 500 90" xmlns="http://www.w3.org/2000/svg">
+  <text x="10" y="35" fill="#a0a0c0" font-size="12">nums1</text>
+  <rect x="60" y="15" width="64" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="92" y="41" text-anchor="middle" fill="#e0e0f0" font-size="17" font-family="monospace">1</text>
+  <rect x="132" y="15" width="64" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="164" y="41" text-anchor="middle" fill="#e0e0f0" font-size="17" font-family="monospace">2</text>
+  <rect x="204" y="15" width="64" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="236" y="41" text-anchor="middle" fill="#e0e0f0" font-size="17" font-family="monospace">2</text>
+  <rect x="276" y="15" width="64" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="308" y="41" text-anchor="middle" fill="#e0e0f0" font-size="17" font-family="monospace">3</text>
+  <rect x="348" y="15" width="64" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="380" y="41" text-anchor="middle" fill="#e0e0f0" font-size="17" font-family="monospace">5</text>
+  <rect x="420" y="15" width="64" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+  <text x="452" y="41" text-anchor="middle" fill="#e0e0f0" font-size="17" font-family="monospace">6</text>
+
+  <text x="252" y="78" text-anchor="middle" fill="#43aa8b" font-size="13">✅ 合并完成，有序！</text>
+</svg>
+</div>
+
+<!-- ==================== 代码讲解 ==================== -->
+<h2>三、代码逐行讲解</h2>
+
+<div class="code-block">
+<pre><span class="kw">class</span> <span class="fn">Solution</span>:
+    <span class="kw">def</span> <span class="fn">merge</span>(<span class="kw">self</span>, nums1: List[<span class="kw">int</span>], m: <span class="kw">int</span>, nums2: List[<span class="kw">int</span>], n: <span class="kw">int</span>) -> <span class="kw">None</span>:
+        <span class="cmt"># 三根指针，都从尾部开始</span>
+        p1, p2, p = m - <span class="num">1</span>, n - <span class="num">1</span>, m + n - <span class="num">1</span>
+        <span class="cmt">#           ↑nums1有效尾  ↑nums2尾  ↑最终写入位</span>
+
+        <span class="cmt"># 只要 nums2 还有元素没合并完，就继续</span>
+        <span class="kw">while</span> p2 >= <span class="num">0</span>:
+            <span class="cmt"># 两个条件：p1 还没耗完 AND nums1的更大</span>
+            <span class="kw">if</span> p1 >= <span class="num">0</span> <span class="kw">and</span> nums1[p1] > nums2[p2]:
+                nums1[p] = nums1[p1]   <span class="cmt"># 把 nums1 的大数搬到 p 位置</span>
+                p1 -= <span class="num">1</span>                <span class="cmt"># p1 左移</span>
+            <span class="kw">else</span>:
+                nums1[p] = nums2[p2]   <span class="cmt"># 把 nums2 的数搬到 p 位置</span>
+                p2 -= <span class="num">1</span>                <span class="cmt"># p2 左移</span>
+            p -= <span class="num">1</span>                    <span class="cmt"># 不管搬了谁，p 都左移</span></pre>
+</div>
+
+<h3>关键细节</h3>
+
+<div class="step-list">
+  <li><strong>循环条件为什么是 p2 >= 0？</strong>只判断 p2 就够了。因为如果 p2 先耗完（p2 &lt; 0），说明 nums2 全部合并完了，nums1 剩下的本来就是有序且已经在正确位置，不需要再动。</li>
+  <li><strong>if 里为什么先判断 p1 >= 0？</strong>短路保护：如果 p1 已经到 -1（nums1 的有效元素全用完了），直接走 else 把 nums2 剩余元素依次搬过来。</li>
+  <li><strong>等于号怎么处理？</strong><code>nums1[p1] > nums2[p2]</code> 没有等号，相等时走 else 取 nums2 的。用 nums1 的也一样，因为两数相等，选谁都行。</li>
+  <li><strong>p 每次必减——</strong>放到 while 末尾而非 if 分支里，因为无论搬了哪边的数，写入位置都要前进。</li>
+</div>
+
+<!-- ==================== 复杂度 ==================== -->
+<h2>四、复杂度分析</h2>
+<div class="complexity">
+  <div class="box">
+    <div class="val">O(m+n)</div>
+    <div class="lbl">时间复杂度</div>
+    <div style="margin-top:8px;color:var(--sub);font-size:0.8em;">每个元素最多被比较和移动一次</div>
+  </div>
+  <div class="box">
+    <div class="val">O(1)</div>
+    <div class="lbl">空间复杂度</div>
+    <div style="margin-top:8px;color:var(--sub);font-size:0.8em;">只用了 p1、p2、p 三个指针变量</div>
+  </div>
+</div>
+
+<!-- ==================== 小结 ==================== -->
+<h2>五、一句话总结</h2>
+
+<div class="problem-card" style="border-left-color: var(--purple);">
+  <p style="font-size:1.1em; text-align:center;">
+    从后往前、<strong style="color:#f9c74f;">谁大谁先走</strong>——三根指针从尾部出发，<br>
+    nums1 末尾的空白区就是天然的缓冲区，零额外空间完成原地合并。
+  </p>
+</div>
+
+<p style="text-align:center;color:var(--sub);margin-top:40px;font-size:0.85em;">
+  LeetCode 88 · Merge Sorted Array · 2026-08-02
+</p>
+
+</div>
+</body>
+</html>
