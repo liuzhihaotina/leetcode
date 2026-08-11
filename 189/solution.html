@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>189. 轮转数组 · 题解</title>
+<style>
+:root {
+  --bg: #1e1e2e;
+  --card: #282840;
+  --code-bg: #1a1a2e;
+  --text: #e0e0f0;
+  --text-dim: #6c6c8c;
+  --accent: #f9c74f;
+  --green: #43aa8b;
+  --blue: #577590;
+  --red: #e76f51;
+  --purple: #9d4edd;
+  --orange: #f8961e;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.7;
+  padding: 20px;
+}
+.container { max-width: 820px; margin: 0 auto; }
+
+.header {
+  text-align: center;
+  padding: 36px 0 24px;
+  border-bottom: 1px solid #333350;
+  margin-bottom: 32px;
+}
+.header h1 { font-size: 1.8em; margin-bottom: 8px; }
+.header .num { color: var(--accent); font-weight: 700; }
+.header .tags { margin-top: 12px; }
+.badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 12px;
+  font-size: 0.78em;
+  font-weight: 600;
+  margin: 0 4px;
+}
+.badge-medium { background: rgba(249,199,79,0.2); color: var(--accent); border: 1px solid var(--accent); }
+.badge-tag { background: rgba(87,117,144,0.2); color: var(--blue); border: 1px solid var(--blue); }
+
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.card h2 {
+  font-size: 1.25em;
+  color: var(--accent);
+  margin-bottom: 14px;
+  border-left: 4px solid var(--accent);
+  padding-left: 10px;
+}
+.card p { margin-bottom: 10px; }
+
+.example {
+  background: var(--code-bg);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin: 12px 0;
+  font-family: "Cascadia Code", "Fira Code", monospace;
+  font-size: 0.92em;
+  border-left: 3px solid var(--green);
+}
+.example .label { color: var(--green); font-weight: 600; }
+
+.formula-box {
+  text-align: center;
+  padding: 20px;
+  border: 2px dashed var(--accent);
+  border-radius: 10px;
+  margin: 16px 0;
+}
+.formula-box .formula {
+  font-size: 1.15em;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.code-block {
+  background: var(--code-bg);
+  border-radius: 10px;
+  padding: 18px 20px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+.code-block pre {
+  font-family: "Cascadia Code", "Fira Code", "Consolas", monospace;
+  font-size: 0.88em;
+  line-height: 1.65;
+}
+.kw { color: #c678dd; }
+.fn { color: #61afef; }
+.num { color: #d19a66; }
+.cmt { color: #5c6370; font-style: italic; }
+.op { color: #56b6c2; }
+.str { color: #98c379; }
+.var { color: #e06c75; }
+
+.key-points { list-style: none; }
+.key-points li {
+  padding: 8px 0 8px 22px;
+  position: relative;
+}
+.key-points li::before {
+  content: "▸";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+
+.complexity {
+  display: flex;
+  gap: 16px;
+  margin: 16px 0;
+}
+.complexity .box {
+  flex: 1;
+  text-align: center;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--code-bg);
+}
+.complexity .box .label { font-size: 0.8em; color: var(--text-dim); margin-bottom: 4px; }
+.complexity .box .value { font-size: 1.15em; font-weight: 700; color: var(--green); }
+
+.summary {
+  text-align: center;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(249,199,79,0.1), rgba(67,170,139,0.1));
+  border-radius: 12px;
+  margin-top: 24px;
+}
+.summary p { font-size: 1.05em; }
+.summary .highlight { color: var(--accent); font-weight: 700; }
+
+svg { max-width: 100%; height: auto; display: block; margin: 12px auto; }
+.section { margin-bottom: 32px; }
+.section h2 {
+  font-size: 1.3em;
+  margin-bottom: 16px;
+  padding-left: 12px;
+  border-left: 4px solid var(--green);
+  color: var(--text);
+}
+.step-label {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--bg);
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.8em;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.cell-rect { transition: fill 0.3s; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- Header -->
+<div class="header">
+  <h1><span class="num">189.</span> 轮转数组</h1>
+  <div class="tags">
+    <span class="badge badge-medium">中等</span>
+    <span class="badge badge-tag">数组</span>
+    <span class="badge badge-tag">三次翻转</span>
+  </div>
+</div>
+
+<!-- Problem -->
+<div class="card">
+  <h2>题目描述</h2>
+  <p>给定一个整数数组 <code>nums</code>，将数组中的元素向右轮转 <code>k</code> 个位置。</p>
+  <p>要求：<strong>原地</strong>修改数组（不使用额外空间）。</p>
+  <div class="example">
+    <span class="label">输入：</span>nums = [1,2,3,4,5,6,7], k = 3<br>
+    <span class="label">输出：</span>[5,6,7,1,2,3,4]<br>
+    <span class="label">解释：</span>向右轮转 1 步: [7,1,2,3,4,5,6]<br>
+    &emsp;&emsp;&emsp;向右轮转 2 步: [6,7,1,2,3,4,5]<br>
+    &emsp;&emsp;&emsp;向右轮转 3 步: [5,6,7,1,2,3,4]
+  </div>
+</div>
+
+<!-- Core idea -->
+<div class="card">
+  <h2>核心思路</h2>
+  <p>向右轮转 k 位，本质上是把数组<strong>最后 k 个元素</strong>搬到<strong>最前面</strong>。直接搬运需要额外空间——但有一个巧妙的原地方法：</p>
+  <div class="formula-box">
+    <div class="formula">整体翻转 → 前 k 个翻转 → 后 n-k 个翻转</div>
+  </div>
+  <p>为什么三次翻转能做到？关键洞察：轮转后，<strong>后 k 个元素跑到前面</strong>（但顺序不变），<strong>前 n-k 个元素留在后面</strong>（顺序也不变）。翻转操作可以"分组搬运"，而三次翻转刚好还原了每段的内部顺序。</p>
+
+  <!-- SVG: 概念图 -->
+  <svg viewBox="0 0 800 250">
+    <text x="400" y="28" text-anchor="middle" fill="#e0e0f0" font-size="15" font-weight="bold">轮转的本质：后 k 个搬到前面，前 n-k 个留在后面</text>
+
+    <!-- Original array -->
+    <text x="400" y="58" text-anchor="middle" fill="#6c6c8c" font-size="12">原始数组 nums = [1, 2, 3, 4, 5, 6, 7], k = 3</text>
+
+    <!-- Group A: first n-k -->
+    <rect x="60" y="72" width="340" height="36" rx="6" fill="rgba(249,199,79,0.15)" stroke="#f9c74f" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="230" y="68" text-anchor="middle" fill="#f9c74f" font-size="11" font-weight="bold">前 n-k = 4 个 → 留后面</text>
+    <text x="100" y="95" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">1</text>
+    <text x="170" y="95" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">2</text>
+    <text x="240" y="95" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">3</text>
+    <text x="310" y="95" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">4</text>
+
+    <!-- Group B: last k -->
+    <rect x="420" y="72" width="250" height="36" rx="6" fill="rgba(67,170,139,0.15)" stroke="#43aa8b" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="545" y="68" text-anchor="middle" fill="#43aa8b" font-size="11" font-weight="bold">后 k = 3 个 → 搬前面</text>
+    <text x="460" y="95" text-anchor="middle" fill="#43aa8b" font-size="14" font-weight="bold">5</text>
+    <text x="530" y="95" text-anchor="middle" fill="#43aa8b" font-size="14" font-weight="bold">6</text>
+    <text x="600" y="95" text-anchor="middle" fill="#43aa8b" font-size="14" font-weight="bold">7</text>
+
+    <!-- Arrow -->
+    <line x1="545" y1="115" x2="545" y2="150" stroke="#577590" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrow-down)"/>
+    <line x1="230" y1="115" x2="230" y2="150" stroke="#577590" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrow-down2)"/>
+    <text x="400" y="135" text-anchor="middle" fill="#577590" font-size="11">搬移</text>
+
+    <!-- Result -->
+    <rect x="420" y="160" width="250" height="36" rx="6" fill="rgba(67,170,139,0.15)" stroke="#43aa8b" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="460" y="183" text-anchor="middle" fill="#43aa8b" font-size="14" font-weight="bold">5</text>
+    <text x="530" y="183" text-anchor="middle" fill="#43aa8b" font-size="14" font-weight="bold">6</text>
+    <text x="600" y="183" text-anchor="middle" fill="#43aa8b" font-size="14" font-weight="bold">7</text>
+
+    <rect x="60" y="160" width="340" height="36" rx="6" fill="rgba(249,199,79,0.15)" stroke="#f9c74f" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="100" y="183" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">1</text>
+    <text x="170" y="183" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">2</text>
+    <text x="240" y="183" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">3</text>
+    <text x="310" y="183" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">4</text>
+
+    <text x="400" y="215" text-anchor="middle" fill="#43aa8b" font-size="12" font-weight="bold">结果：[5, 6, 7, 1, 2, 3, 4] ✅</text>
+
+    <defs>
+      <marker id="arrow-down" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto">
+        <polygon points="0,0 8,0 4,8" fill="#577590"/>
+      </marker>
+      <marker id="arrow-down2" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto">
+        <polygon points="0,0 8,0 4,8" fill="#577590"/>
+      </marker>
+    </defs>
+  </svg>
+</div>
+
+<!-- Step-by-step -->
+<div class="section">
+  <h2>三次翻转逐步拆解</h2>
+  <p>用 <code>nums = [1, 2, 3, 4, 5, 6, 7]</code>、<code>k = 3</code> 走一遍。首先 <code>k %= n</code>（3 % 7 = 3），然后三步翻转。</p>
+
+  <!-- Step 0: k %= n -->
+  <div class="card">
+    <span class="step-label">准备：k %= n</span>
+    <p>数组长度 7，轮转 7 次等于没转。所以 <code>k = 3 % 7 = 3</code>。如果 k &gt; n（比如 k=10），取模后 k=3，效果一样。</p>
+    <svg viewBox="0 0 800 70">
+      <rect x="200" y="15" width="60" height="40" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="230" y="40" text-anchor="middle" fill="#f9c74f" font-size="16" font-weight="bold">k=3</text>
+      <text x="300" y="38" fill="#e0e0f0" font-size="14">=</text>
+      <text x="330" y="38" fill="#e0e0f0" font-size="14">3 % 7</text>
+      <text x="400" y="38" fill="#577590" font-size="12">（处理 k ≥ n 的情况）</text>
+    </svg>
+  </div>
+
+  <!-- Step 1: Reverse all -->
+  <div class="card">
+    <span class="step-label">第一次翻转：整个数组 reverse(0, n-1)</span>
+    <p>把整个数组翻转。这一步的目的是把<strong>后 k 个元素搬到前面</strong>（但此时它们是逆序的），同时<strong>前 n-k 个也跑到了后面</strong>（也是逆序的）。</p>
+    <svg viewBox="0 0 800 230">
+      <text x="400" y="25" text-anchor="middle" fill="#6c6c8c" font-size="12">翻转前</text>
+      <!-- Before: original -->
+      <rect x="60" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="95" y="60" text-anchor="middle" fill="#f9c74f" font-size="16" font-weight="bold">1</text>
+      <rect x="140" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="175" y="60" text-anchor="middle" fill="#f9c74f" font-size="16" font-weight="bold">2</text>
+      <rect x="220" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="255" y="60" text-anchor="middle" fill="#f9c74f" font-size="16" font-weight="bold">3</text>
+      <rect x="300" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="335" y="60" text-anchor="middle" fill="#f9c74f" font-size="16" font-weight="bold">4</text>
+      <rect x="380" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="415" y="60" text-anchor="middle" fill="#43aa8b" font-size="16" font-weight="bold">5</text>
+      <rect x="460" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="495" y="60" text-anchor="middle" fill="#43aa8b" font-size="16" font-weight="bold">6</text>
+      <rect x="540" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="575" y="60" text-anchor="middle" fill="#43aa8b" font-size="16" font-weight="bold">7</text>
+
+      <!-- swap arrows -->
+      <line x1="95" y1="80" x2="575" y2="80" stroke="#e76f51" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <line x1="175" y1="80" x2="495" y2="80" stroke="#e76f51" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <line x1="255" y1="80" x2="415" y2="80" stroke="#e76f51" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <text x="335" y="95" text-anchor="middle" fill="#e76f51" font-size="11">首尾交换，向中间收拢</text>
+
+      <text x="400" y="125" text-anchor="middle" fill="#6c6c8c" font-size="12">翻转后</text>
+      <!-- After: reversed -->
+      <rect x="60" y="135" width="70" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="95" y="160" text-anchor="middle" fill="#43aa8b" font-size="16" font-weight="bold">7</text>
+      <rect x="140" y="135" width="70" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="175" y="160" text-anchor="middle" fill="#43aa8b" font-size="16" font-weight="bold">6</text>
+      <rect x="220" y="135" width="70" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="255" y="160" text-anchor="middle" fill="#43aa8b" font-size="16" font-weight="bold">5</text>
+      <rect x="300" y="135" width="70" height="40" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="335" y="160" text-anchor="middle" fill="#f9c74f" font-size="16" font-weight="bold">4</text>
+      <rect x="380" y="135" width="70" height="40" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="415" y="160" text-anchor="middle" fill="#f9c74f" font-size="16" font-weight="bold">3</text>
+      <rect x="460" y="135" width="70" height="40" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="495" y="160" text-anchor="middle" fill="#f9c74f" font-size="16" font-weight="bold">2</text>
+      <rect x="540" y="135" width="70" height="40" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="575" y="160" text-anchor="middle" fill="#f9c74f" font-size="16" font-weight="bold">1</text>
+
+      <!-- annotation: green part is now at front -->
+      <rect x="55" y="130" width="310" height="50" rx="8" fill="none" stroke="#43aa8b" stroke-width="1.5" stroke-dasharray="6,3" opacity="0.6"/>
+      <text x="210" y="200" text-anchor="middle" fill="#43aa8b" font-size="11">后 k=3 个跑到前面了（但逆序）</text>
+      <rect x="375" y="130" width="310" height="50" rx="8" fill="none" stroke="#f9c74f" stroke-width="1.5" stroke-dasharray="6,3" opacity="0.6"/>
+      <text x="530" y="200" text-anchor="middle" fill="#f9c74f" font-size="11">前 n-k=4 个跑到后面了（也逆序）</text>
+    </svg>
+  </div>
+
+  <!-- Step 2: Reverse first k -->
+  <div class="card">
+    <span class="step-label">第二次翻转：前 k 个 reverse(0, k-1)</span>
+    <p>上一步中，后 k 个元素已经跑到了前面，但顺序是<strong>逆序的</strong>（7,6,5 而非 5,6,7）。再翻转一次，恢复正确顺序。</p>
+    <svg viewBox="0 0 800 160">
+      <text x="400" y="25" text-anchor="middle" fill="#6c6c8c" font-size="12">翻转前</text>
+      <!-- Before: [7, 6, 5 | 4, 3, 2, 1] -->
+      <rect x="60" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="95" y="60" text-anchor="middle" fill="#43aa8b" font-size="16" font-weight="bold">7</text>
+      <rect x="140" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="175" y="60" text-anchor="middle" fill="#43aa8b" font-size="16" font-weight="bold">6</text>
+      <rect x="220" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="255" y="60" text-anchor="middle" fill="#43aa8b" font-size="16" font-weight="bold">5</text>
+      <rect x="300" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#444" stroke-width="1"/>
+      <text x="335" y="60" text-anchor="middle" fill="#6c6c8c" font-size="16">4</text>
+      <rect x="380" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#444" stroke-width="1"/>
+      <text x="415" y="60" text-anchor="middle" fill="#6c6c8c" font-size="16">3</text>
+      <rect x="460" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#444" stroke-width="1"/>
+      <text x="495" y="60" text-anchor="middle" fill="#6c6c8c" font-size="16">2</text>
+      <rect x="540" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#444" stroke-width="1"/>
+      <text x="575" y="60" text-anchor="middle" fill="#6c6c8c" font-size="16">1</text>
+
+      <!-- swap arrows for first 3 -->
+      <line x1="95" y1="80" x2="255" y2="80" stroke="#e76f51" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <text x="175" y="95" text-anchor="middle" fill="#e76f51" font-size="11">7 ↔ 5 交换</text>
+
+      <text x="400" y="115" text-anchor="middle" fill="#6c6c8c" font-size="12">翻转后（仅前 3 个）</text>
+      <!-- After: [5, 6, 7 | 4, 3, 2, 1] -->
+      <rect x="60" y="125" width="70" height="40" rx="6" fill="#43aa8b" stroke="#43aa8b" stroke-width="2"/>
+      <text x="95" y="150" text-anchor="middle" fill="#1e1e2e" font-size="16" font-weight="bold">5</text>
+      <rect x="140" y="125" width="70" height="40" rx="6" fill="#43aa8b" stroke="#43aa8b" stroke-width="2"/>
+      <text x="175" y="150" text-anchor="middle" fill="#1e1e2e" font-size="16" font-weight="bold">6</text>
+      <rect x="220" y="125" width="70" height="40" rx="6" fill="#43aa8b" stroke="#43aa8b" stroke-width="2"/>
+      <text x="255" y="150" text-anchor="middle" fill="#1e1e2e" font-size="16" font-weight="bold">7</text>
+      <rect x="300" y="125" width="70" height="40" rx="6" fill="#282840" stroke="#444" stroke-width="1"/>
+      <text x="335" y="150" text-anchor="middle" fill="#6c6c8c" font-size="16">4</text>
+      <rect x="380" y="125" width="70" height="40" rx="6" fill="#282840" stroke="#444" stroke-width="1"/>
+      <text x="415" y="150" text-anchor="middle" fill="#6c6c8c" font-size="16">3</text>
+      <rect x="460" y="125" width="70" height="40" rx="6" fill="#282840" stroke="#444" stroke-width="1"/>
+      <text x="495" y="150" text-anchor="middle" fill="#6c6c8c" font-size="16">2</text>
+      <rect x="540" y="125" width="70" height="40" rx="6" fill="#282840" stroke="#444" stroke-width="1"/>
+      <text x="575" y="150" text-anchor="middle" fill="#6c6c8c" font-size="16">1</text>
+    </svg>
+    <p style="text-align:center; color:var(--green); font-size:0.9em;">前 k 个恢复正确顺序：[5, 6, 7, ...]</p>
+  </div>
+
+  <!-- Step 3: Reverse remaining -->
+  <div class="card">
+    <span class="step-label">第三次翻转：后 n-k 个 reverse(k, n-1)</span>
+    <p>同理，后 n-k 个元素也是逆序的（4,3,2,1 而非 1,2,3,4）。再翻转一次，恢复正确顺序。</p>
+    <svg viewBox="0 0 800 160">
+      <text x="400" y="25" text-anchor="middle" fill="#6c6c8c" font-size="12">翻转前</text>
+      <!-- Before: [5, 6, 7 | 4, 3, 2, 1] -->
+      <rect x="60" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="95" y="60" text-anchor="middle" fill="#43aa8b" font-size="16" font-weight="bold">5</text>
+      <rect x="140" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="175" y="60" text-anchor="middle" fill="#43aa8b" font-size="16" font-weight="bold">6</text>
+      <rect x="220" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="255" y="60" text-anchor="middle" fill="#43aa8b" font-size="16" font-weight="bold">7</text>
+      <rect x="300" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="335" y="60" text-anchor="middle" fill="#f9c74f" font-size="16" font-weight="bold">4</text>
+      <rect x="380" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="415" y="60" text-anchor="middle" fill="#f9c74f" font-size="16" font-weight="bold">3</text>
+      <rect x="460" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="495" y="60" text-anchor="middle" fill="#f9c74f" font-size="16" font-weight="bold">2</text>
+      <rect x="540" y="35" width="70" height="40" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="575" y="60" text-anchor="middle" fill="#f9c74f" font-size="16" font-weight="bold">1</text>
+
+      <!-- swap arrows for last 4 -->
+      <line x1="335" y1="80" x2="575" y2="80" stroke="#e76f51" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <line x1="415" y1="80" x2="495" y2="80" stroke="#e76f51" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <text x="455" y="95" text-anchor="middle" fill="#e76f51" font-size="11">4 ↔ 1, 3 ↔ 2 交换</text>
+
+      <text x="400" y="115" text-anchor="middle" fill="#6c6c8c" font-size="12">翻转后（仅后 4 个）</text>
+      <!-- After: [5, 6, 7, 1, 2, 3, 4] -->
+      <rect x="60" y="125" width="70" height="40" rx="6" fill="#43aa8b" stroke="#43aa8b" stroke-width="2"/>
+      <text x="95" y="150" text-anchor="middle" fill="#1e1e2e" font-size="16" font-weight="bold">5</text>
+      <rect x="140" y="125" width="70" height="40" rx="6" fill="#43aa8b" stroke="#43aa8b" stroke-width="2"/>
+      <text x="175" y="150" text-anchor="middle" fill="#1e1e2e" font-size="16" font-weight="bold">6</text>
+      <rect x="220" y="125" width="70" height="40" rx="6" fill="#43aa8b" stroke="#43aa8b" stroke-width="2"/>
+      <text x="255" y="150" text-anchor="middle" fill="#1e1e2e" font-size="16" font-weight="bold">7</text>
+      <rect x="300" y="125" width="70" height="40" rx="6" fill="#f9c74f" stroke="#f9c74f" stroke-width="2"/>
+      <text x="335" y="150" text-anchor="middle" fill="#1e1e2e" font-size="16" font-weight="bold">1</text>
+      <rect x="380" y="125" width="70" height="40" rx="6" fill="#f9c74f" stroke="#f9c74f" stroke-width="2"/>
+      <text x="415" y="150" text-anchor="middle" fill="#1e1e2e" font-size="16" font-weight="bold">2</text>
+      <rect x="460" y="125" width="70" height="40" rx="6" fill="#f9c74f" stroke="#f9c74f" stroke-width="2"/>
+      <text x="495" y="150" text-anchor="middle" fill="#1e1e2e" font-size="16" font-weight="bold">3</text>
+      <rect x="540" y="125" width="70" height="40" rx="6" fill="#f9c74f" stroke="#f9c74f" stroke-width="2"/>
+      <text x="575" y="150" text-anchor="middle" fill="#1e1e2e" font-size="16" font-weight="bold">4</text>
+    </svg>
+    <p style="text-align:center; color:var(--green); font-weight:600; font-size:0.9em;">最终结果：[5, 6, 7, 1, 2, 3, 4] ✅</p>
+  </div>
+</div>
+
+<!-- Full flow summary -->
+<div class="card">
+  <h2>三步一览</h2>
+  <svg viewBox="0 0 800 320">
+    <!-- Step 1 -->
+    <text x="400" y="25" text-anchor="middle" fill="#e0e0f0" font-size="14" font-weight="bold">原始数组</text>
+    <rect x="60" y="35" width="60" height="36" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+    <text x="90" y="58" text-anchor="middle" fill="#e0e0f0" font-size="14">1</text>
+    <rect x="125" y="35" width="60" height="36" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+    <text x="155" y="58" text-anchor="middle" fill="#e0e0f0" font-size="14">2</text>
+    <rect x="190" y="35" width="60" height="36" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+    <text x="220" y="58" text-anchor="middle" fill="#e0e0f0" font-size="14">3</text>
+    <rect x="255" y="35" width="60" height="36" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+    <text x="285" y="58" text-anchor="middle" fill="#e0e0f0" font-size="14">4</text>
+    <rect x="320" y="35" width="60" height="36" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+    <text x="350" y="58" text-anchor="middle" fill="#e0e0f0" font-size="14">5</text>
+    <rect x="385" y="35" width="60" height="36" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+    <text x="415" y="58" text-anchor="middle" fill="#e0e0f0" font-size="14">6</text>
+    <rect x="450" y="35" width="60" height="36" rx="5" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+    <text x="480" y="58" text-anchor="middle" fill="#e0e0f0" font-size="14">7</text>
+
+    <line x1="270" y1="78" x2="270" y2="100" stroke="#577590" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#ar1)"/>
+    <text x="350" y="92" fill="#f9c74f" font-size="12" font-weight="bold">① reverse(0, n-1) 整体翻转</text>
+
+    <!-- After step 1 -->
+    <rect x="60" y="110" width="60" height="36" rx="5" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+    <text x="90" y="133" text-anchor="middle" fill="#43aa8b" font-size="14" font-weight="bold">7</text>
+    <rect x="125" y="110" width="60" height="36" rx="5" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+    <text x="155" y="133" text-anchor="middle" fill="#43aa8b" font-size="14" font-weight="bold">6</text>
+    <rect x="190" y="110" width="60" height="36" rx="5" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+    <text x="220" y="133" text-anchor="middle" fill="#43aa8b" font-size="14" font-weight="bold">5</text>
+    <rect x="255" y="110" width="60" height="36" rx="5" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+    <text x="285" y="133" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">4</text>
+    <rect x="320" y="110" width="60" height="36" rx="5" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+    <text x="350" y="133" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">3</text>
+    <rect x="385" y="110" width="60" height="36" rx="5" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+    <text x="415" y="133" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">2</text>
+    <rect x="450" y="110" width="60" height="36" rx="5" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+    <text x="480" y="133" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">1</text>
+    <text x="220" y="162" text-anchor="middle" fill="#43aa8b" font-size="11">后 k=3 个已到前面（逆序）</text>
+    <text x="400" y="162" text-anchor="middle" fill="#f9c74f" font-size="11">前 n-k=4 个已到后面（逆序）</text>
+
+    <line x1="270" y1="153" x2="270" y2="185" stroke="#577590" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#ar2)"/>
+    <text x="350" y="177" fill="#f9c74f" font-size="12" font-weight="bold">② reverse(0, k-1) 前 k 个翻转</text>
+
+    <!-- After step 2 -->
+    <rect x="60" y="195" width="60" height="36" rx="5" fill="#43aa8b" stroke="#43aa8b" stroke-width="2"/>
+    <text x="90" y="218" text-anchor="middle" fill="#1e1e2e" font-size="14" font-weight="bold">5</text>
+    <rect x="125" y="195" width="60" height="36" rx="5" fill="#43aa8b" stroke="#43aa8b" stroke-width="2"/>
+    <text x="155" y="218" text-anchor="middle" fill="#1e1e2e" font-size="14" font-weight="bold">6</text>
+    <rect x="190" y="195" width="60" height="36" rx="5" fill="#43aa8b" stroke="#43aa8b" stroke-width="2"/>
+    <text x="220" y="218" text-anchor="middle" fill="#1e1e2e" font-size="14" font-weight="bold">7</text>
+    <rect x="255" y="195" width="60" height="36" rx="5" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+    <text x="285" y="218" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">4</text>
+    <rect x="320" y="195" width="60" height="36" rx="5" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+    <text x="350" y="218" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">3</text>
+    <rect x="385" y="195" width="60" height="36" rx="5" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+    <text x="415" y="218" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">2</text>
+    <rect x="450" y="195" width="60" height="36" rx="5" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+    <text x="480" y="218" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">1</text>
+    <text x="220" y="247" text-anchor="middle" fill="#43aa8b" font-size="11">前 k 个顺序正确了 ✅</text>
+
+    <line x1="400" y1="238" x2="400" y2="265" stroke="#577590" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#ar3)"/>
+    <text x="490" y="257" fill="#f9c74f" font-size="12" font-weight="bold">③ reverse(k, n-1) 后 n-k 个翻转</text>
+
+    <!-- After step 3 -->
+    <rect x="60" y="275" width="60" height="36" rx="5" fill="#43aa8b" stroke="#43aa8b" stroke-width="2"/>
+    <text x="90" y="298" text-anchor="middle" fill="#1e1e2e" font-size="14" font-weight="bold">5</text>
+    <rect x="125" y="275" width="60" height="36" rx="5" fill="#43aa8b" stroke="#43aa8b" stroke-width="2"/>
+    <text x="155" y="298" text-anchor="middle" fill="#1e1e2e" font-size="14" font-weight="bold">6</text>
+    <rect x="190" y="275" width="60" height="36" rx="5" fill="#43aa8b" stroke="#43aa8b" stroke-width="2"/>
+    <text x="220" y="298" text-anchor="middle" fill="#1e1e2e" font-size="14" font-weight="bold">7</text>
+    <rect x="255" y="275" width="60" height="36" rx="5" fill="#f9c74f" stroke="#f9c74f" stroke-width="2"/>
+    <text x="285" y="298" text-anchor="middle" fill="#1e1e2e" font-size="14" font-weight="bold">1</text>
+    <rect x="320" y="275" width="60" height="36" rx="5" fill="#f9c74f" stroke="#f9c74f" stroke-width="2"/>
+    <text x="350" y="298" text-anchor="middle" fill="#1e1e2e" font-size="14" font-weight="bold">2</text>
+    <rect x="385" y="275" width="60" height="36" rx="5" fill="#f9c74f" stroke="#f9c74f" stroke-width="2"/>
+    <text x="415" y="298" text-anchor="middle" fill="#1e1e2e" font-size="14" font-weight="bold">3</text>
+    <rect x="450" y="275" width="60" height="36" rx="5" fill="#f9c74f" stroke="#f9c74f" stroke-width="2"/>
+    <text x="480" y="298" text-anchor="middle" fill="#1e1e2e" font-size="14" font-weight="bold">4</text>
+    <text x="270" y="320" text-anchor="middle" fill="#43aa8b" font-size="12" font-weight="bold">全部正确 ✅ → [5, 6, 7, 1, 2, 3, 4]</text>
+
+    <defs>
+      <marker id="ar1" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><polygon points="0,0 8,0 4,8" fill="#577590"/></marker>
+      <marker id="ar2" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><polygon points="0,0 8,0 4,8" fill="#577590"/></marker>
+      <marker id="ar3" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><polygon points="0,0 8,0 4,8" fill="#577590"/></marker>
+    </defs>
+  </svg>
+</div>
+
+<!-- Code walkthrough -->
+<div class="card">
+  <h2>代码逐行讲解</h2>
+  <div class="code-block">
+<pre><span class="kw">class</span> <span class="var">Solution</span>:
+    <span class="kw">def</span> <span class="fn">rotate</span>(self, nums: List[<span class="kw">int</span>], k: <span class="kw">int</span>) -> <span class="kw">None</span>:
+        <span class="kw">def</span> <span class="fn">reverse</span>(i: <span class="kw">int</span>, j: <span class="kw">int</span>) -> <span class="kw">None</span>:
+            <span class="cmt"># 原地翻转 nums[i..j]，双指针交换</span>
+            <span class="kw">while</span> i &lt; j:
+                nums[i], nums[j] = nums[j], nums[i]  <span class="cmt"># 交换两端</span>
+                i += <span class="num">1</span>
+                j -= <span class="num">1</span>
+
+        n = <span class="fn">len</span>(nums)
+        k %= n                    <span class="cmt"># ① 处理 k ≥ n（轮转 n 次等于没转）</span>
+        <span class="fn">reverse</span>(<span class="num">0</span>, n - <span class="num">1</span>)        <span class="cmt"># ② 整体翻转：后 k 个搬到前面（逆序）</span>
+        <span class="fn">reverse</span>(<span class="num">0</span>, k - <span class="num">1</span>)        <span class="cmt"># ③ 前 k 个翻转：恢复正确顺序</span>
+        <span class="fn">reverse</span>(k, n - <span class="num">1</span>)        <span class="cmt"># ④ 后 n-k 个翻转：恢复正确顺序</span>
+</pre>
+  </div>
+</div>
+
+<!-- Key points -->
+<div class="card">
+  <h2>关键细节</h2>
+  <ul class="key-points">
+    <li><strong>为什么是三次？</strong>第一次翻转"搬运"了元素位置，但打乱了每段内部顺序；后两次翻转分别还原各段顺序。翻翻翻 = 位置对了 + 顺序也对了。</li>
+    <li><strong>k %= n 必不可少</strong>：如果不取模，k=10 和 k=3 效果相同（7 元素数组），但 k=10 会导致索引越界。取模保证 k 在 [0, n) 范围内。</li>
+    <li><strong>k=0 的边界情况</strong>：取模后 k=0，三次翻转变成翻转 0..n-1 → 0..-1（空）→ 0..n-1，结果不变。安全。</li>
+    <li><strong>不能用切片</strong>：<code>nums[:] = nums[-k:] + nums[:-k]</code> 虽然简洁，但切片会创建临时列表，产生 O(n) 额外空间。三次翻转法全程原地交换，O(1) 空间。</li>
+    <li><strong>reverse 函数用 while 双指针</strong>，不用 <code>nums[i:j+1] = nums[i:j+1][::-1]</code>，同样是为了避免切片产生临时空间。</li>
+  </ul>
+</div>
+
+<!-- Why it works: proof -->
+<div class="card">
+  <h2>为什么三次翻转等价于轮转？</h2>
+  <p>设数组为 A = [a₀, a₁, ..., aₙ₋₁]，轮转 k 位后结果应为 [aₙ₋ₖ, ..., aₙ₋₁, a₀, ..., aₙ₋ₖ₋₁]。</p>
+  <svg viewBox="0 0 800 280">
+    <!-- Original -->
+    <text x="400" y="25" text-anchor="middle" fill="#6c6c8c" font-size="12">原始：A = [a₀, a₁, ..., aₙ₋ₖ₋₁ | aₙ₋ₖ, ..., aₙ₋₁]</text>
+    <rect x="50" y="35" width="280" height="32" rx="5" fill="rgba(249,199,79,0.12)" stroke="#f9c74f" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="190" y="55" text-anchor="middle" fill="#f9c74f" font-size="12">前 n-k 个</text>
+    <rect x="340" y="35" width="200" height="32" rx="5" fill="rgba(67,170,139,0.12)" stroke="#43aa8b" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="440" y="55" text-anchor="middle" fill="#43aa8b" font-size="12">后 k 个</text>
+
+    <line x1="440" y1="72" x2="440" y2="95" stroke="#577590" stroke-width="1.5" stroke-dasharray="3,3"/>
+    <text x="580" y="88" fill="#f9c74f" font-size="11">① 整体翻转</text>
+
+    <!-- After 1 -->
+    <text x="400" y="110" text-anchor="middle" fill="#6c6c8c" font-size="12">整体翻转后：[aₙ₋₁, ..., aₙ₋ₖ | aₙ₋ₖ₋₁, ..., a₀]</text>
+    <rect x="50" y="120" width="200" height="32" rx="5" fill="rgba(67,170,139,0.12)" stroke="#43aa8b" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="150" y="140" text-anchor="middle" fill="#43aa8b" font-size="12">后 k 个（逆序）</text>
+    <rect x="260" y="120" width="280" height="32" rx="5" fill="rgba(249,199,79,0.12)" stroke="#f9c74f" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="400" y="140" text-anchor="middle" fill="#f9c74f" font-size="12">前 n-k 个（逆序）</text>
+
+    <line x1="400" y1="157" x2="400" y2="180" stroke="#577590" stroke-width="1.5" stroke-dasharray="3,3"/>
+    <text x="580" y="173" fill="#f9c74f" font-size="11">②③ 各自再翻转</text>
+
+    <!-- After 2&3 -->
+    <text x="400" y="195" text-anchor="middle" fill="#6c6c8c" font-size="12">各自翻转后：[aₙ₋ₖ, ..., aₙ₋₁ | a₀, ..., aₙ₋ₖ₋₁]</text>
+    <rect x="50" y="205" width="200" height="32" rx="5" fill="rgba(67,170,139,0.2)" stroke="#43aa8b" stroke-width="2"/>
+    <text x="150" y="225" text-anchor="middle" fill="#43aa8b" font-size="12" font-weight="bold">后 k 个（正序）</text>
+    <rect x="260" y="205" width="280" height="32" rx="5" fill="rgba(249,199,79,0.2)" stroke="#f9c74f" stroke-width="2"/>
+    <text x="400" y="225" text-anchor="middle" fill="#f9c74f" font-size="12" font-weight="bold">前 n-k 个（正序）</text>
+
+    <text x="400" y="260" text-anchor="middle" fill="#43aa8b" font-size="13" font-weight="bold">= 轮转后的正确结果 ✅</text>
+  </svg>
+</div>
+
+<!-- Complexity -->
+<div class="card">
+  <h2>复杂度分析</h2>
+  <div class="complexity">
+    <div class="box">
+      <div class="label">时间复杂度</div>
+      <div class="value">O(n)</div>
+    </div>
+    <div class="box">
+      <div class="label">空间复杂度</div>
+      <div class="value">O(1)</div>
+    </div>
+  </div>
+  <p>三次翻转，每次遍历一段数组，总交换次数 = n/2 + k/2 + (n-k)/2 = n。每个元素恰好被访问 2 次（一次被交换出去，一次被交换回来），时间 O(n)。全程只用了 i、j 两个指针变量，空间 O(1)。</p>
+</div>
+
+<!-- Comparison -->
+<div class="card">
+  <h2>与其他解法对比</h2>
+  <svg viewBox="0 0 800 200">
+    <text x="40" y="25" fill="#6c6c8c" font-size="12" font-weight="bold">解法</text>
+    <text x="250" y="25" fill="#6c6c8c" font-size="12" font-weight="bold">时间</text>
+    <text x="380" y="25" fill="#6c6c8c" font-size="12" font-weight="bold">空间</text>
+    <text x="520" y="25" fill="#6c6c8c" font-size="12" font-weight="bold">特点</text>
+    <line x1="20" y1="35" x2="780" y2="35" stroke="#333350" stroke-width="1"/>
+
+    <text x="40" y="60" fill="#e0e0f0" font-size="13">额外数组</text>
+    <text x="250" y="60" fill="#43aa8b" font-size="13">O(n)</text>
+    <text x="380" y="60" fill="#e76f51" font-size="13">O(n)</text>
+    <text x="520" y="60" fill="#6c6c8c" font-size="12">开新数组，直接搬</text>
+    <line x1="20" y1="72" x2="780" y2="72" stroke="#333350" stroke-width="1" opacity="0.5"/>
+
+    <text x="40" y="95" fill="#e0e0f0" font-size="13">切片拼接</text>
+    <text x="250" y="95" fill="#43aa8b" font-size="13">O(n)</text>
+    <text x="380" y="95" fill="#e76f51" font-size="13">O(n)</text>
+    <text x="520" y="95" fill="#6c6c8c" font-size="12">简洁但产生临时列表</text>
+    <line x1="20" y1="107" x2="780" y2="107" stroke="#333350" stroke-width="1" opacity="0.5"/>
+
+    <rect x="15" y="118" width="770" height="32" rx="6" fill="rgba(67,170,139,0.1)" stroke="#43aa8b" stroke-width="1"/>
+    <text x="40" y="138" fill="#43aa8b" font-size="13" font-weight="bold">三次翻转 ✅</text>
+    <text x="250" y="138" fill="#43aa8b" font-size="13" font-weight="bold">O(n)</text>
+    <text x="380" y="138" fill="#43aa8b" font-size="13" font-weight="bold">O(1)</text>
+    <text x="520" y="138" fill="#43aa8b" font-size="12" font-weight="bold">原地交换，最优解</text>
+    <line x1="20" y1="160" x2="780" y2="160" stroke="#333350" stroke-width="1" opacity="0.5"/>
+
+    <text x="40" y="180" fill="#e0e0f0" font-size="13">环状替换</text>
+    <text x="250" y="180" fill="#43aa8b" font-size="13">O(n)</text>
+    <text x="380" y="180" fill="#43aa8b" font-size="13">O(1)</text>
+    <text x="520" y="180" fill="#6c6c8c" font-size="12">跳跃式替换，逻辑复杂</text>
+  </svg>
+</div>
+
+<!-- Summary -->
+<div class="summary">
+  <p><span class="highlight">一句话总结：</span>整体翻转搬运位置，分段翻转还原顺序——三次翻转原地完成轮转，O(1) 空间。</p>
+</div>
+
+</div>
+</body>
+</html>
