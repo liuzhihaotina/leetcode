@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>274. H 指数 — 题解</title>
+<style>
+:root {
+  --bg: #1e1e2e;
+  --card: #282840;
+  --text: #e0e0f0;
+  --muted: #6c6c8c;
+  --accent: #f9c74f;
+  --green: #43aa8b;
+  --neutral: #577590;
+  --code-bg: #1a1a2e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.7;
+  padding: 40px 16px;
+}
+.wrap { max-width: 820px; margin: 0 auto; }
+header { text-align: center; margin-bottom: 32px; }
+h1 { font-size: 28px; margin-bottom: 8px; }
+.badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.badge {
+  font-size: 12px; padding: 3px 10px; border-radius: 12px;
+  border: 1px solid var(--muted); color: var(--muted);
+}
+.badge.mid { border-color: var(--accent); color: var(--accent); }
+.card {
+  background: var(--card); border-radius: 12px; padding: 24px;
+  margin-bottom: 24px; border: 1px solid rgba(255,255,255,0.06);
+}
+h2 { font-size: 20px; color: var(--accent); margin-bottom: 16px; }
+h3 { font-size: 16px; margin: 16px 0 8px; color: var(--text); }
+p { margin-bottom: 12px; }
+.example {
+  background: var(--code-bg); border-radius: 8px; padding: 14px 18px;
+  font-family: Consolas, monospace; font-size: 14px; margin: 10px 0;
+  border-left: 3px solid var(--neutral);
+}
+.example b { color: var(--accent); }
+.formula {
+  border: 2px dashed var(--accent); border-radius: 10px;
+  padding: 16px; text-align: center; font-size: 18px;
+  font-family: Consolas, monospace; color: var(--accent);
+  margin: 16px 0; font-weight: bold;
+}
+svg { max-width: 100%; height: auto; display: block; margin: 16px auto; }
+.code-block {
+  background: var(--code-bg); border-radius: 10px; padding: 18px;
+  overflow-x: auto; font-family: Consolas, "Courier New", monospace;
+  font-size: 13.5px; line-height: 1.8;
+}
+.kw { color: #c678dd; }
+.fn { color: #61afef; }
+.num { color: #d19a66; }
+.cmt { color: #5c6370; font-style: italic; }
+.op { color: #56b6c2; }
+.str { color: #98c379; }
+ul.points { list-style: none; }
+ul.points li {
+  padding: 10px 0 10px 26px; position: relative;
+  border-bottom: 1px dashed rgba(255,255,255,0.08);
+}
+ul.points li:last-child { border-bottom: none; }
+ul.points li::before {
+  content: "▸"; position: absolute; left: 6px; color: var(--green);
+}
+.complexity { display: flex; gap: 16px; }
+.cx {
+  flex: 1; background: var(--code-bg); border-radius: 10px;
+  padding: 16px; text-align: center; border-top: 3px solid var(--green);
+}
+.cx .label { color: var(--muted); font-size: 12px; }
+.cx .val { font-size: 20px; font-weight: bold; color: var(--accent); font-family: Consolas, monospace; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+th, td { padding: 8px 12px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
+th { background: var(--code-bg); color: var(--accent); }
+tr.hit td { background: rgba(67,170,139,0.15); color: var(--green); font-weight: bold; }
+.summary {
+  text-align: center; font-size: 17px; padding: 20px;
+  background: linear-gradient(135deg, rgba(249,199,79,0.08), rgba(67,170,139,0.08));
+  border-radius: 12px; border: 1px solid rgba(249,199,79,0.3);
+}
+.summary b { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>274. H 指数</h1>
+  <div class="badges">
+    <span class="badge mid">中等</span>
+    <span class="badge">数组</span>
+    <span class="badge">计数排序</span>
+  </div>
+</header>
+
+<!-- 题目 -->
+<div class="card">
+  <h2>题目</h2>
+  <p>给你一个整数数组 <code>citations</code>，其中 <code>citations[i]</code> 是第 i 篇论文的引用次数。返回<strong> h 指数</strong>。</p>
+  <p><strong>h 指数的定义</strong>：一个学者有 h 指数，当且仅当他至少发表了 h 篇论文，且每篇论文<strong>至少被引用 h 次</strong>。我们要找的是<strong>满足条件的最大 h</strong>。</p>
+  <div class="example">
+    输入: citations = [<b>3</b>, 0, <b>6</b>, 1, <b>5</b>]<br>
+    输出: <b>3</b><br>
+    解释: 有 3 篇论文（3、6、5）引用数 ≥ 3，其余 2 篇（0、1）引用数 ≤ 3 → h = 3
+  </div>
+</div>
+
+<!-- 核心思想 -->
+<div class="card">
+  <h2>核心思想</h2>
+  <p>先从定义出发。把论文按引用次数<strong>从大到小</strong>排好，然后从左往右数：数到第 i 篇时，如果它的引用数 ≥ i，说明前 i 篇都满足「引用 ≥ i」。</p>
+
+  <div class="formula">h = 最大的 i，使得「引用次数 ≥ i 的论文数」≥ i</div>
+
+  <svg viewBox="0 0 800 190">
+    <!-- sorted papers descending: 6 5 3 1 0 -->
+    <text x="400" y="24" text-anchor="middle" fill="#6c6c8c" font-size="12">按引用次数从大到小排序后：到底能"撑住"几篇？</text>
+    <!-- cells -->
+    <g font-family="Consolas, monospace" font-size="18" text-anchor="middle">
+      <rect x="130" y="40" width="90" height="52" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="175" y="72" fill="#43aa8b" font-weight="bold">6</text>
+      <rect x="230" y="40" width="90" height="52" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="275" y="72" fill="#43aa8b" font-weight="bold">5</text>
+      <rect x="330" y="40" width="90" height="52" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="375" y="72" fill="#43aa8b" font-weight="bold">3</text>
+      <rect x="430" y="40" width="90" height="52" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+      <text x="475" y="72" fill="#6c6c8c">1</text>
+      <rect x="530" y="40" width="90" height="52" rx="6" fill="#282840" stroke="#577590" stroke-width="2"/>
+      <text x="575" y="72" fill="#6c6c8c">0</text>
+    </g>
+    <!-- rank labels -->
+    <g font-size="11" fill="#6c6c8c" text-anchor="middle">
+      <text x="175" y="108">第1篇</text>
+      <text x="275" y="108">第2篇</text>
+      <text x="375" y="108">第3篇</text>
+      <text x="475" y="108">第4篇</text>
+      <text x="575" y="108">第5篇</text>
+    </g>
+    <!-- h=3 bracket -->
+    <path d="M 130 125 L 130 135 L 420 135 L 420 125" fill="none" stroke="#f9c74f" stroke-width="2"/>
+    <text x="275" y="158" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">前 3 篇引用 ≥ 3，但第 4 篇只有 1 &lt; 4 → h = 3</text>
+    <!-- green check zone -->
+    <text x="275" y="182" text-anchor="middle" fill="#43aa8b" font-size="12">第 1 篇 6≥1 ✓  第 2 篇 5≥2 ✓  第 3 篇 3≥3 ✓  第 4 篇 1&lt;4 ✗ 停！</text>
+  </svg>
+
+  <p>排序做法是 O(n log n)。但注意：<strong>h 最大只能是 n</strong>（只有 n 篇论文），所以引用次数的<strong>具体数值并不重要，只需要按区间统计个数</strong>——这就是计数排序 O(n) 的切入点。</p>
+</div>
+
+<!-- 第一步：计数 -->
+<div class="card">
+  <h2>第一步：计数（引用次数 &gt; n 的一律记为 n）</h2>
+  <p>开一个长度为 <code>n+1</code> 的桶 <code>cnt</code>，遍历每篇论文，把它的引用次数 c 扔进桶里：<code>cnt[min(c, n)] += 1</code>。</p>
+  <p><strong>为什么要 min(c, n) 截断？</strong>因为 h 不可能超过 n。一篇引用 100 次的论文，对"h 是否 ≥ 5"这个判断的贡献，和引用恰好 5 次的论文一模一样——都只是"一篇引用 ≥ 5 的论文"。所以超过 n 的引用数统统压到 n，不影响结果，还能把桶的大小控制在 n+1。</p>
+
+  <svg viewBox="0 0 800 240">
+    <text x="400" y="24" text-anchor="middle" fill="#6c6c8c" font-size="12">citations = [3, 0, 6, 1, 5]，n = 5，引用 6 被压成 5</text>
+    <!-- citations row -->
+    <g font-family="Consolas, monospace" font-size="16" text-anchor="middle">
+      <rect x="165" y="40" width="70" height="44" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="200" y="67" fill="#e0e0f0">3</text>
+      <rect x="240" y="40" width="70" height="44" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="275" y="67" fill="#e0e0f0">0</text>
+      <rect x="315" y="40" width="70" height="44" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2.5"/>
+      <text x="350" y="67" fill="#f9c74f" font-weight="bold">6</text>
+      <rect x="390" y="40" width="70" height="44" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="425" y="67" fill="#e0e0f0">1</text>
+      <rect x="465" y="40" width="70" height="44" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="500" y="67" fill="#e0e0f0">5</text>
+    </g>
+    <text x="350" y="105" text-anchor="middle" fill="#f9c74f" font-size="11">6 &gt; n=5 → min(6,5)=5，扔进 5 号桶</text>
+    <!-- arrows down -->
+    <g stroke="#577590" stroke-width="1.5" fill="none">
+      <path d="M 200 92 L 200 130"/>
+      <path d="M 275 92 L 275 130"/>
+      <path d="M 350 92 L 505 130"/>
+      <path d="M 425 92 L 425 130"/>
+      <path d="M 500 92 L 505 130"/>
+    </g>
+    <!-- cnt buckets -->
+    <g font-family="Consolas, monospace" font-size="15" text-anchor="middle">
+      <rect x="125" y="135" width="60" height="44" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="155" y="162" fill="#43aa8b" font-weight="bold">1</text>
+      <rect x="195" y="135" width="60" height="44" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="225" y="162" fill="#43aa8b" font-weight="bold">1</text>
+      <rect x="265" y="135" width="60" height="44" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="295" y="162" fill="#43aa8b" font-weight="bold">0</text>
+      <rect x="335" y="135" width="60" height="44" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="365" y="162" fill="#43aa8b" font-weight="bold">1</text>
+      <rect x="405" y="135" width="60" height="44" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="435" y="162" fill="#43aa8b" font-weight="bold">0</text>
+      <rect x="475" y="135" width="60" height="44" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2.5"/>
+      <text x="505" y="162" fill="#f9c74f" font-weight="bold">2</text>
+    </g>
+    <g font-size="11" fill="#6c6c8c" text-anchor="middle">
+      <text x="155" y="195">桶0</text>
+      <text x="225" y="195">桶1</text>
+      <text x="295" y="195">桶2</text>
+      <text x="365" y="195">桶3</text>
+      <text x="435" y="195">桶4</text>
+      <text x="505" y="195">桶5</text>
+    </g>
+    <text x="400" y="222" text-anchor="middle" fill="#e0e0f0" font-size="13">cnt = [1, 1, 0, 1, 0, 2]　桶 i 里存的是「引用次数恰好为 i 的论文数」</text>
+  </svg>
+</div>
+
+<!-- 第二步：后缀累加 -->
+<div class="card">
+  <h2>第二步：从大到小累加，找到第一个 s ≥ i</h2>
+  <p>从 <code>i = n</code> 往 <code>i = 0</code> 倒着遍历，维护<strong>后缀和</strong> <code>s</code>：s 表示「引用次数 ≥ i 的论文总数」。一旦 <code>s ≥ i</code>，i 就是答案。</p>
+  <p>为什么？<code>s ≥ i</code> 意思是"至少有 i 篇论文引用次数 ≥ i"——正是 h 指数的定义。又因为 i 是从大到小枚举的，第一次命中就是最大的 h。</p>
+
+  <table>
+    <tr><th>i（从大到小）</th><th>cnt[i]</th><th>s += cnt[i] 后</th><th>s ≥ i ?</th></tr>
+    <tr><td>5</td><td>2</td><td>2</td><td>2 ≥ 5 ✗</td></tr>
+    <tr><td>4</td><td>0</td><td>2</td><td>2 ≥ 4 ✗</td></tr>
+    <tr class="hit"><td>3</td><td>1</td><td>3</td><td>3 ≥ 3 ✓ 命中！</td></tr>
+    <tr><td colspan="4" style="color:#6c6c8c">→ 返回 3 ✅（后面的不再看）</td></tr>
+  </table>
+
+  <svg viewBox="0 0 800 210">
+    <text x="400" y="24" text-anchor="middle" fill="#6c6c8c" font-size="12">s 是从右往左滚动的"后缀和"：每左移一格，就把当前桶加进来</text>
+    <!-- cnt cells -->
+    <g font-family="Consolas, monospace" font-size="15" text-anchor="middle">
+      <rect x="125" y="45" width="60" height="44" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="155" y="72" fill="#e0e0f0">1</text>
+      <rect x="195" y="45" width="60" height="44" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="225" y="72" fill="#e0e0f0">1</text>
+      <rect x="265" y="45" width="60" height="44" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="295" y="72" fill="#e0e0f0">0</text>
+      <rect x="335" y="45" width="60" height="44" rx="6" fill="#43aa8b" fill-opacity="0.25" stroke="#43aa8b" stroke-width="2.5"/>
+      <text x="365" y="72" fill="#43aa8b" font-weight="bold">1</text>
+      <rect x="405" y="45" width="60" height="44" rx="6" fill="#43aa8b" fill-opacity="0.25" stroke="#43aa8b" stroke-width="2.5"/>
+      <text x="435" y="72" fill="#43aa8b" font-weight="bold">0</text>
+      <rect x="475" y="45" width="60" height="44" rx="6" fill="#43aa8b" fill-opacity="0.25" stroke="#43aa8b" stroke-width="2.5"/>
+      <text x="505" y="72" fill="#43aa8b" font-weight="bold">2</text>
+    </g>
+    <g font-size="11" fill="#6c6c8c" text-anchor="middle">
+      <text x="155" y="105">i=0</text>
+      <text x="225" y="105">i=1</text>
+      <text x="295" y="105">i=2</text>
+      <text x="365" y="105">i=3</text>
+      <text x="435" y="105">i=4</text>
+      <text x="505" y="105">i=5</text>
+    </g>
+    <!-- direction arrow -->
+    <path d="M 505 120 L 365 120" stroke="#f9c74f" stroke-width="2" marker-end="url(#arr)"/>
+    <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#f9c74f"/></marker></defs>
+    <text x="435" y="140" text-anchor="middle" fill="#f9c74f" font-size="12">累加方向：从 i=5 倒着往左</text>
+    <!-- s values -->
+    <g font-size="13" text-anchor="middle" font-family="Consolas, monospace">
+      <text x="505" y="165" fill="#6c6c8c">s=2 (2≥5✗)</text>
+      <text x="435" y="165" fill="#6c6c8c">s=2 (2≥4✗)</text>
+      <text x="365" y="165" fill="#43aa8b" font-weight="bold">s=3 (3≥3✓)</text>
+    </g>
+    <text x="365" y="195" text-anchor="middle" fill="#43aa8b" font-size="13" font-weight="bold">s = cnt[5]+cnt[4]+cnt[3] = 2+0+1 = 3 篇论文引用 ≥ 3 → h = 3</text>
+  </svg>
+
+  <h3>为什么循环到 i=0 一定返回？</h3>
+  <p>注释里说"i=0 的时候，s≥i 一定成立"——因为到 i=0 时，<code>s</code> 已经累加了全部 n 篇论文，而 n ≥ 0 恒成立（哪怕一篇论文都没有引用，h=0 也合法）。所以循环体内 <code>return</code> 必然触发，不会漏掉返回值。</p>
+</div>
+
+<!-- 代码 -->
+<div class="card">
+  <h2>代码逐行讲解</h2>
+  <div class="code-block"><pre><span class="kw">class</span> <span class="fn">Solution</span>:
+    <span class="kw">def</span> <span class="fn">hIndex</span>(self, citations: List[<span class="fn">int</span>]) <span class="op">-&gt;</span> <span class="fn">int</span>:
+        n = <span class="fn">len</span>(citations)
+        cnt = [<span class="num">0</span>] * (n + <span class="num">1</span>)              <span class="cmt"># 桶 0..n，多开一个防越界</span>
+        <span class="kw">for</span> c <span class="kw">in</span> citations:
+            cnt[<span class="fn">min</span>(c, n)] += <span class="num">1</span>         <span class="cmt"># 引用次数 &gt; n，等价于引用次数为 n（截断）</span>
+        s = <span class="num">0</span>                             <span class="cmt"># 后缀和：引用 ≥ i 的论文数</span>
+        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n, <span class="num">-1</span>, <span class="num">-1</span>):        <span class="cmt"># 从大到小枚举 h 的候选值</span>
+            s += cnt[i]                   <span class="cmt"># 把"恰好引用 i 次"的论文加进来</span>
+            <span class="kw">if</span> s &gt;= i:                       <span class="cmt"># 有 ≥ i 篇论文引用 ≥ i → 命中定义</span>
+                <span class="kw">return</span> i                      <span class="cmt"># i 从大到小，首个命中即最大 h</span>
+                                            <span class="cmt"># i=0 时 s=n≥0 必成立，一定有返回值</span></pre></div>
+</div>
+
+<!-- 关键细节 -->
+<div class="card">
+  <h2>关键细节</h2>
+  <ul class="points">
+    <li><strong>h 的上限是 n</strong>——只有 n 篇论文，引用再多也改变不了"篇数"这个瓶颈，这是能截断 min(c, n) 的根本原因。</li>
+    <li><strong>cnt 数组开 n+1 而不是 n</strong>——桶下标要能取到 n（截断后的值），多开一位。</li>
+    <li><strong>为什么倒着遍历</strong>——后缀和 s 天然对应"引用 ≥ i 的篇数"；正着算是前缀和"引用 ≤ i 的篇数"，不匹配定义。</li>
+    <li><strong>首个命中即答案</strong>——i 从大到小，第一个满足 s ≥ i 的就是最大 h，直接返回，后面不用看。</li>
+    <li><strong>对比排序法</strong>：降序排序后找最大的 i 使 citations[i-1] ≥ i，思路相同但 O(n log n)；计数法用"桶 + 后缀和"替代排序，降到 O(n)。</li>
+  </ul>
+</div>
+
+<!-- 复杂度 -->
+<div class="card">
+  <h2>复杂度</h2>
+  <div class="complexity">
+    <div class="cx">
+      <div class="label">时间复杂度</div>
+      <div class="val">O(n)</div>
+      <div class="label">两次线性遍历</div>
+    </div>
+    <div class="cx">
+      <div class="label">空间复杂度</div>
+      <div class="val">O(n)</div>
+      <div class="label">cnt 计数数组 n+1 个桶</div>
+    </div>
+  </div>
+</div>
+
+<!-- 总结 -->
+<div class="card summary">
+  <b>一句话总结</b>：h 指数 = "篇数"和"引用数"的平衡点——用 n+1 个桶计数（超过 n 的截断成 n），从大到小累加后缀和，第一个「s ≥ i」的 i 就是答案。
+</div>
+
+</div>
+</body>
+</html>

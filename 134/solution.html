@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>134. 加油站 — 题解</title>
+<style>
+:root {
+  --bg: #1e1e2e;
+  --card: #282840;
+  --text: #e0e0f0;
+  --muted: #6c6c8c;
+  --accent: #f9c74f;
+  --green: #43aa8b;
+  --neutral: #577590;
+  --code-bg: #1a1a2e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.7;
+  padding: 40px 16px;
+}
+.wrap { max-width: 820px; margin: 0 auto; }
+header { text-align: center; margin-bottom: 32px; }
+h1 { font-size: 28px; margin-bottom: 8px; }
+.badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.badge {
+  font-size: 12px; padding: 3px 10px; border-radius: 12px;
+  border: 1px solid var(--muted); color: var(--muted);
+}
+.badge.mid { border-color: var(--accent); color: var(--accent); }
+.card {
+  background: var(--card); border-radius: 12px; padding: 24px;
+  margin-bottom: 24px; border: 1px solid rgba(255,255,255,0.06);
+}
+h2 { font-size: 20px; color: var(--accent); margin-bottom: 16px; }
+h3 { font-size: 16px; margin: 16px 0 8px; color: var(--text); }
+p { margin-bottom: 12px; }
+.example {
+  background: var(--code-bg); border-radius: 8px; padding: 14px 18px;
+  font-family: Consolas, monospace; font-size: 14px; margin: 10px 0;
+  border-left: 3px solid var(--neutral);
+}
+.example b { color: var(--accent); }
+.formula {
+  border: 2px dashed var(--accent); border-radius: 10px;
+  padding: 16px; text-align: center; font-size: 17px;
+  font-family: Consolas, monospace; color: var(--accent);
+  margin: 16px 0; font-weight: bold;
+}
+svg { max-width: 100%; height: auto; display: block; margin: 16px auto; }
+.code-block {
+  background: var(--code-bg); border-radius: 10px; padding: 18px;
+  overflow-x: auto; font-family: Consolas, "Courier New", monospace;
+  font-size: 13.5px; line-height: 1.8;
+}
+.kw { color: #c678dd; }
+.fn { color: #61afef; }
+.num { color: #d19a66; }
+.cmt { color: #5c6370; font-style: italic; }
+.op { color: #56b6c2; }
+ul.points { list-style: none; }
+ul.points li {
+  padding: 10px 0 10px 26px; position: relative;
+  border-bottom: 1px dashed rgba(255,255,255,0.08);
+}
+ul.points li:last-child { border-bottom: none; }
+ul.points li::before {
+  content: "▸"; position: absolute; left: 6px; color: var(--green);
+}
+.complexity { display: flex; gap: 16px; }
+.cx {
+  flex: 1; background: var(--code-bg); border-radius: 10px;
+  padding: 16px; text-align: center; border-top: 3px solid var(--green);
+}
+.cx .label { color: var(--muted); font-size: 12px; }
+.cx .val { font-size: 20px; font-weight: bold; color: var(--accent); font-family: Consolas, monospace; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+th, td { padding: 8px 10px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
+th { background: var(--code-bg); color: var(--accent); }
+tr.hit td { background: rgba(67,170,139,0.15); color: var(--green); font-weight: bold; }
+tr.warn td { color: #f9c74f; }
+.summary {
+  text-align: center; font-size: 17px; padding: 20px;
+  background: linear-gradient(135deg, rgba(249,199,79,0.08), rgba(67,170,139,0.08));
+  border-radius: 12px; border: 1px solid rgba(249,199,79,0.3);
+}
+.summary b { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>134. 加油站</h1>
+  <div class="badges">
+    <span class="badge mid">中等</span>
+    <span class="badge">贪心</span>
+    <span class="badge">数组</span>
+    <span class="badge">前缀和</span>
+  </div>
+</header>
+
+<!-- 题目 -->
+<div class="card">
+  <h2>题目</h2>
+  <p>一条环路上有 n 个加油站，第 i 个加油站有汽油 <code>gas[i]</code> 升。从第 i 个站开往第 i+1 个站耗油 <code>cost[i]</code> 升（<code>cost[n-1]</code> 回到 0 号站）。油箱无限大。</p>
+  <p>给定两个数组，如果可以从某个站出发<strong>按顺序绕环路一周</strong>，返回出发站的编号；否则返回 -1。题目保证解<strong>唯一</strong>。</p>
+  <div class="example">
+    输入: gas = [<b>1</b>,2,3,4,5], cost = [3,4,5,<b>1</b>,2]<br>
+    输出: <b>3</b><br>
+    解释: 从 3 号站出发（加 4 升）→ 4 号站（剩 4-1+5=8）→ 0 号（8-2+1=7）→ 1 号（7-3+2=6）→ 2 号（6-4+3=5）→ 回到 3 号（5-5=0）✓
+  </div>
+</div>
+
+<!-- 核心思想 -->
+<div class="card">
+  <h2>核心思想</h2>
+  <p>把每一站变成一个数：<code>diff[i] = gas[i] - cost[i]</code>（在这站净变化的油量）。从站 a 出发能绕一圈，等价于<strong>从 a 开始累加 diff 一圈，前缀和始终 ≥ 0</strong>。</p>
+  <p>暴力法要每个站都试一圈，O(n²)。这版代码只扫一遍，靠的是两个结论：</p>
+
+  <div class="formula">① 总油量 ≥ 总耗油（Σdiff ≥ 0）⟹ 一定有解<br>② 有解时，答案是「前缀和最低点」的下一站</div>
+
+  <svg viewBox="0 0 800 210">
+    <text x="400" y="24" text-anchor="middle" fill="#6c6c8c" font-size="12">油量走势像过山车：从"最深的谷底"的下一站出发，后面就一路 ≥ 0</text>
+    <!-- axis -->
+    <line x1="80" y1="120" x2="720" y2="120" stroke="#577590" stroke-width="1.5"/>
+    <!-- polyline: prefix sums -2,-4,-6,-3,0 mapped: y=120-10*s => -2→140, -4→160, -6→180, -3→150, 0→120; x: 160,280,400,520,640,720 -->
+    <path d="M 80 120 L 160 140 L 280 160 L 400 180 L 520 150 L 640 120 L 720 120"
+          fill="none" stroke="#f9c74f" stroke-width="3"/>
+    <!-- min point -->
+    <circle cx="400" cy="180" r="7" fill="#43aa8b"/>
+    <text x="400" y="205" text-anchor="middle" fill="#43aa8b" font-size="13" font-weight="bold">谷底：i=2，前缀和 = -6（最低）</text>
+    <!-- start point -->
+    <circle cx="520" cy="150" r="7" fill="#f9c74f"/>
+    <text x="530" y="95" text-anchor="middle" fill="#f9c74f" font-size="13" font-weight="bold">起点 = i+1 = 3 ✅</text>
+    <path d="M 525 102 L 521 140" stroke="#f9c74f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <!-- station ticks -->
+    <g font-size="11" fill="#6c6c8c" text-anchor="middle">
+      <text x="80" y="140">站0</text>
+      <text x="160" y="140" dy="34">站1</text>
+      <text x="280" y="140" dy="54">站2</text>
+      <text x="400" y="140" dy="74">站3</text>
+      <text x="520" y="140" dy="54">站4</text>
+      <text x="640" y="140" dy="34">回站0</text>
+    </g>
+    <!-- zero annotation -->
+    <text x="690" y="112" fill="#6c6c8c" font-size="11">总和回到 0</text>
+  </svg>
+
+  <p>直觉：从 0 号站"虚拟出发"记录油量曲线，油量掉到<strong>全局最低</strong>的那个站 i，说明从 0 出发到 i+1 之前最惨。那么从 i+1 重新出发——曲线整体抬高到"以谷底为零点"——之后每一站的油量都不低于原来的值，自然全程 ≥ 0。</p>
+</div>
+
+<!-- 第一步：构造 diff -->
+<div class="card">
+  <h2>第一步：把两数组揉成 diff = gas - cost</h2>
+  <p>代码里没有真的开 diff 数组，而是直接在循环里算 <code>s += g - c</code>。s 是<strong>从 0 号站出发走到当前站的油量</strong>（前缀和）。</p>
+
+  <svg viewBox="0 0 800 250">
+    <text x="400" y="24" text-anchor="middle" fill="#6c6c8c" font-size="12">gas = [1,2,3,4,5]，cost = [3,4,5,1,2]</text>
+    <!-- gas row -->
+    <g font-family="Consolas, monospace" font-size="15" text-anchor="middle">
+      <rect x="145" y="40" width="80" height="42" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="1.5"/>
+      <text x="185" y="66" fill="#43aa8b">1</text>
+      <rect x="245" y="40" width="80" height="42" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="1.5"/>
+      <text x="285" y="66" fill="#43aa8b">2</text>
+      <rect x="345" y="40" width="80" height="42" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="1.5"/>
+      <text x="385" y="66" fill="#43aa8b">3</text>
+      <rect x="445" y="40" width="80" height="42" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="1.5"/>
+      <text x="485" y="66" fill="#43aa8b">4</text>
+      <rect x="545" y="40" width="80" height="42" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="1.5"/>
+      <text x="585" y="66" fill="#43aa8b">5</text>
+    </g>
+    <text x="110" y="66" fill="#6c6c8c" font-size="12" text-anchor="end">gas</text>
+    <!-- cost row -->
+    <g font-family="Consolas, monospace" font-size="15" text-anchor="middle">
+      <rect x="145" y="92" width="80" height="42" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="185" y="118" fill="#e0e0f0">3</text>
+      <rect x="245" y="92" width="80" height="42" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="285" y="118" fill="#e0e0f0">4</text>
+      <rect x="345" y="92" width="80" height="42" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="385" y="118" fill="#e0e0f0">5</text>
+      <rect x="445" y="92" width="80" height="42" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="485" y="118" fill="#e0e0f0">1</text>
+      <rect x="545" y="92" width="80" height="42" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="585" y="118" fill="#e0e0f0">2</text>
+    </g>
+    <text x="110" y="118" fill="#6c6c8c" font-size="12" text-anchor="end">cost</text>
+    <!-- diff row -->
+    <g font-family="Consolas, monospace" font-size="15" text-anchor="middle">
+      <rect x="145" y="150" width="80" height="42" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="185" y="176" fill="#f9c74f" font-weight="bold">-2</text>
+      <rect x="245" y="150" width="80" height="42" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="285" y="176" fill="#f9c74f" font-weight="bold">-2</text>
+      <rect x="345" y="150" width="80" height="42" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2"/>
+      <text x="385" y="176" fill="#f9c74f" font-weight="bold">-2</text>
+      <rect x="445" y="150" width="80" height="42" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="485" y="176" fill="#43aa8b" font-weight="bold">+3</text>
+      <rect x="545" y="150" width="80" height="42" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2"/>
+      <text x="585" y="176" fill="#43aa8b" font-weight="bold">+3</text>
+    </g>
+    <text x="110" y="176" fill="#f9c74f" font-size="12" text-anchor="end">diff</text>
+    <!-- arrows -->
+    <g stroke="#6c6c8c" stroke-width="1.2" fill="none" opacity="0.7">
+      <path d="M 185 134 L 185 146"/>
+      <path d="M 285 134 L 285 146"/>
+      <path d="M 385 134 L 385 146"/>
+      <path d="M 485 134 L 485 146"/>
+      <path d="M 585 134 L 585 146"/>
+    </g>
+    <g font-size="11" fill="#6c6c8c" text-anchor="middle">
+      <text x="185" y="210">i=0</text>
+      <text x="285" y="210">i=1</text>
+      <text x="385" y="210">i=2</text>
+      <text x="485" y="210">i=3</text>
+      <text x="585" y="210">i=4</text>
+    </g>
+    <text x="400" y="238" text-anchor="middle" fill="#e0e0f0" font-size="13">diff = [-2, -2, -2, +3, +3]，总和 = 0 ≥ 0 → 有解</text>
+  </svg>
+</div>
+
+<!-- 第二步：找最低点 -->
+<div class="card">
+  <h2>第二步：一遍扫过去，记录前缀和的最小值</h2>
+  <p><code>s</code> 一路累加，<code>min_s</code> 记录历史最低油量。一旦 s 创了新低，就把候选答案更新为 <code>i + 1</code>——<strong>谷底所在站的下一站</strong>。</p>
+
+  <table>
+    <tr><th>i</th><th>g - c</th><th>s（前缀和）</th><th>s &lt; min_s ?</th><th>min_s</th><th>ans</th></tr>
+    <tr><td>0</td><td>-2</td><td>-2</td><td>-2 &lt; 0 ✓ 新低</td><td>-2</td><td class="hit" style="color:#43aa8b">1</td></tr>
+    <tr><td>1</td><td>-2</td><td>-4</td><td>-4 &lt; -2 ✓ 新低</td><td>-4</td><td style="color:#43aa8b">2</td></tr>
+    <tr class="hit"><td>2</td><td>-2</td><td><b>-6</b></td><td><b>-6 &lt; -4 ✓ 全局最低</b></td><td><b>-6</b></td><td><b>3</b></td></tr>
+    <tr><td>3</td><td>+3</td><td>-3</td><td>-3 &lt; -6 ✗</td><td>-6</td><td>3</td></tr>
+    <tr><td>4</td><td>+3</td><td>0</td><td>0 &lt; -6 ✗</td><td>-6</td><td>3</td></tr>
+    <tr><td colspan="6" style="color:#6c6c8c">循环结束 s = 0 ≥ 0 → 返回 ans = 3 ✅</td></tr>
+  </table>
+
+  <svg viewBox="0 0 800 200">
+    <text x="400" y="24" text-anchor="middle" fill="#6c6c8c" font-size="12">油量前缀和：s = [-2, -4, -6, -3, 0]，谷底在 i=2</text>
+    <!-- zero line -->
+    <line x1="120" y1="90" x2="680" y2="90" stroke="#577590" stroke-width="1.5"/>
+    <text x="700" y="94" fill="#6c6c8c" font-size="11">0</text>
+    <!-- bars: values -2,-4,-6,-3,0 ; scale 8px per unit, baseline y=90 -->
+    <g stroke-width="2" font-family="Consolas, monospace" font-size="13" text-anchor="middle">
+      <rect x="160" y="106" width="60" height="16" rx="4" fill="#282840" stroke="#f9c74f"/>
+      <text x="190" y="76" fill="#f9c74f" font-size="11">-2</text>
+      <rect x="270" y="122" width="60" height="32" rx="4" fill="#282840" stroke="#f9c74f"/>
+      <text x="300" y="76" fill="#f9c74f" font-size="11">-4</text>
+      <rect x="380" y="138" width="60" height="48" rx="4" fill="#282840" stroke="#43aa8b" stroke-width="3"/>
+      <text x="410" y="76" fill="#43aa8b" font-weight="bold" font-size="13">-6 ← 最低</text>
+      <rect x="490" y="114" width="60" height="24" rx="4" fill="#282840" stroke="#577590"/>
+      <text x="520" y="76" fill="#6c6c8c" font-size="11">-3</text>
+      <rect x="600" y="90" width="60" height="0" fill="none" stroke="#577590"/>
+      <text x="630" y="76" fill="#6c6c8c" font-size="11">0</text>
+    </g>
+    <!-- ans arrow at i=3 (next of i=2) -->
+    <path d="M 520 55 L 520 108" stroke="#43aa8b" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="520" y="42" text-anchor="middle" fill="#43aa8b" font-size="13" font-weight="bold">起点 = 谷底下一站 (i=3)</text>
+    <!-- station labels -->
+    <g font-size="11" fill="#6c6c8c" text-anchor="middle">
+      <text x="190" y="175">i=0</text>
+      <text x="300" y="191">i=1</text>
+      <text x="410" y="205">i=2</text>
+      <text x="520" y="160">i=3</text>
+      <text x="630" y="115">i=4</text>
+    </g>
+  </svg>
+
+  <h3>为什么"谷底下一站"一定行？</h3>
+  <p>设谷底在 i，即前缀和 s[i] 是全局最小。从 i+1 出发绕一圈，途中任意一站 j 的油量 = <code>s[j] - s[i]</code>（先走 i+1..j 的一段，再绕回）。因为 s[i] 是<strong>最小值</strong>，所以 <code>s[j] - s[i] ≥ 0</code> 恒成立——全程油量非负，必然能绕完一圈。</p>
+  <p>而如果 Σdiff ≥ 0 但起点不是谷底下一站，路上就会出现负油量——这正是"过不去就换下一站重试"的暴力贪心所利用的性质。两种视角殊途同归。</p>
+</div>
+
+<!-- 代码 -->
+<div class="card">
+  <h2>代码逐行讲解</h2>
+  <div class="code-block"><pre><span class="kw">class</span> <span class="fn">Solution</span>:
+    <span class="kw">def</span> <span class="fn">canCompleteCircuit</span>(self, gas: List[<span class="fn">int</span>], cost: List[<span class="fn">int</span>]) <span class="op">-&gt;</span> <span class="fn">int</span>:
+        ans = min_s = s = <span class="num">0</span>              <span class="cmt"># s：油量前缀和；min_s：历史最低油量；ans：候选起点</span>
+        <span class="kw">for</span> i, (g, c) <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="fn">zip</span>(gas, cost)):
+            s += g - c                     <span class="cmt"># 在 i 处加油，再从 i 开到 i+1（净变化 g-c）</span>
+            <span class="kw">if</span> s &lt; min_s:                       <span class="cmt"># 油量创新低 → 谷底出现</span>
+                min_s = s                   <span class="cmt"># 记录新的最低油量</span>
+                ans = i + <span class="num">1</span>                  <span class="cmt"># 注意 s 减掉 c 后，车已停在 i+1 而不是 i</span>
+        <span class="cmt"># 循环结束后，s = Σgas - Σcost（总盈亏）</span>
+        <span class="kw">return</span> <span class="num">-1</span> <span class="kw">if</span> s &lt; <span class="num">0</span> <span class="kw">else</span> ans       <span class="cmt"># 总油不够烧一圈 → 无解；够 → 谷底下一站必可行</span></pre></div>
+</div>
+
+<!-- 关键细节 -->
+<div class="card">
+  <h2>关键细节</h2>
+  <ul class="points">
+    <li><strong>ans = i + 1 而不是 i</strong>——s 已经减掉了 cost[i]，此刻车停在 i+1 站。谷底是"到达 i+1 时油量最低"，所以从 i+1 重新出发。</li>
+    <li><strong>ans 初始为 0 不会误判</strong>——如果 s 从头到尾没创新低（油量一直 ≥ 初始 0），说明从 0 号站出发就一路畅通，ans 保持 0 正确。</li>
+    <li><strong>min_s 初始为 0 而不是无穷大</strong>——起点油量是 0，任何负油量都算"新低"，天然覆盖了"从 0 出发"这个基准。</li>
+    <li><strong>无解判定只看总和</strong>——Σdiff &lt; 0 时无论从哪出发都不够烧一圈，直接 -1；这也解释了为什么不需要二次验证。</li>
+    <li><strong>与暴力贪心的等价性</strong>——"从 a 出发在 b 处卡住，则 a..b 之间的任何起点都会在 b 前卡住"（因为中途油量只会更少），所以直接跳到 b+1。一遍扫完的 min_s 写法是它的前缀和版本，更紧凑。</li>
+  </ul>
+</div>
+
+<!-- 复杂度 -->
+<div class="card">
+  <h2>复杂度</h2>
+  <div class="complexity">
+    <div class="cx">
+      <div class="label">时间复杂度</div>
+      <div class="val">O(n)</div>
+      <div class="label">一次遍历同时算三个量</div>
+    </div>
+    <div class="cx">
+      <div class="label">空间复杂度</div>
+      <div class="val">O(1)</div>
+      <div class="label">只用 s / min_s / ans 三个变量</div>
+    </div>
+  </div>
+</div>
+
+<!-- 总结 -->
+<div class="card summary">
+  <b>一句话总结</b>：油量前缀和的<strong>谷底下一站</strong>就是起点——只要总油量 ≥ 总耗油（Σdiff ≥ 0），从那里出发全程油量必然 ≥ 0。
+</div>
+
+</div>
+</body>
+</html>

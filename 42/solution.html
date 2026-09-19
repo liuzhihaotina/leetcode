@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>42. 接雨水 — 单调栈题解</title>
+<style>
+  :root {
+    --bg: #1e1e2e;
+    --card: #282840;
+    --text: #e0e0f0;
+    --muted: #6c6c8c;
+    --accent: #f9c74f;
+    --green: #43aa8b;
+    --blue: #4d9de0;
+    --code-bg: #1a1a2e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.75;
+    padding: 32px 16px;
+  }
+  .container { max-width: 820px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 28px; }
+  header h1 { font-size: 26px; margin-bottom: 8px; }
+  header h1 .num { color: var(--accent); }
+  .tags { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .tag {
+    font-size: 12px; padding: 2px 10px; border-radius: 10px;
+    background: var(--card); color: var(--muted);
+  }
+  .tag.hard { background: #a23b3b; color: #fff; }
+  .tag.method { background: #3a3a5c; color: var(--accent); }
+  .card {
+    background: var(--card); border-radius: 12px;
+    padding: 22px 24px; margin-bottom: 22px;
+  }
+  .card h2 {
+    font-size: 18px; color: var(--accent);
+    margin-bottom: 14px; padding-bottom: 8px;
+    border-bottom: 1px dashed #3d3d5c;
+  }
+  .card h2 .step { color: var(--green); margin-right: 6px; }
+  .card p { margin-bottom: 10px; font-size: 15px; }
+  .card p:last-child { margin-bottom: 0; }
+  code {
+    background: var(--code-bg); padding: 1px 6px; border-radius: 4px;
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 13.5px; color: var(--accent);
+  }
+  .io {
+    background: var(--code-bg); border-radius: 8px;
+    padding: 14px 18px; font-family: Consolas, monospace;
+    font-size: 14px; margin: 10px 0;
+    border-left: 3px solid var(--green);
+  }
+  .io b { color: var(--green); }
+  .formula-box {
+    border: 2px dashed var(--accent); border-radius: 10px;
+    padding: 16px 20px; text-align: center; margin: 16px 0;
+    background: rgba(249, 199, 79, 0.06);
+  }
+  .formula-box .f {
+    font-family: Consolas, monospace; font-size: 17px;
+    color: var(--accent); font-weight: bold;
+  }
+  .formula-box .hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .code-block {
+    background: var(--code-bg); border-radius: 10px;
+    padding: 18px 20px; overflow-x: auto;
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 13.5px; line-height: 1.7; margin: 12px 0;
+  }
+  .kw { color: #c792ea; }
+  .fn { color: #82aaff; }
+  .num { color: #f78c6c; }
+  .cmt { color: #5c6370; font-style: italic; }
+  .op { color: #89ddff; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 12px 0;
+    font-size: 13.5px;
+  }
+  th, td {
+    border: 1px solid #3d3d5c; padding: 6px 10px; text-align: center;
+  }
+  th { background: #32324e; color: var(--accent); }
+  td.hl { background: rgba(249, 199, 79, 0.12); }
+  td.gn { background: rgba(67, 170, 139, 0.12); }
+  ul.points { padding-left: 20px; }
+  ul.points li { margin-bottom: 8px; font-size: 14.5px; }
+  ul.points li b { color: var(--accent); }
+  .complexity { display: flex; gap: 16px; }
+  .complexity .box {
+    flex: 1; text-align: center; padding: 14px;
+    border-radius: 10px; background: #32324e;
+  }
+  .complexity .box .label { font-size: 12px; color: var(--muted); }
+  .complexity .box .val { font-size: 18px; font-weight: bold; color: var(--green); }
+  .summary {
+    text-align: center; font-size: 16px; font-weight: bold;
+    color: var(--green); padding: 6px 0;
+  }
+  svg { max-width: 100%; height: auto; display: block; margin: 12px auto; }
+  .legend { display: flex; gap: 18px; justify-content: center; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+  .legend span::before { content: "■ "; }
+  .legend .c1::before { color: #5c6370; }
+  .legend .c2::before { color: #4d9de0; }
+  .legend .c3::before { color: #f9c74f; }
+  .legend .c4::before { color: #43aa8b; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1><span class="num">42.</span> 接雨水</h1>
+  <div class="tags">
+    <span class="tag hard">困难</span>
+    <span class="tag method">单调栈</span>
+    <span class="tag method">数组</span>
+    <span class="tag method">双指针</span>
+  </div>
+</header>
+
+<!-- ==================== 题目 ==================== -->
+<div class="card">
+  <h2>题目描述</h2>
+  <p>给定 <code>n</code> 个非负整数表示每个宽度为 1 的柱子的高度图，计算按此排列的柱子，下雨之后能接多少雨水。</p>
+  <div class="io">
+    输入: height = [4,2,0,3,2,5]<br>
+    输出: <b>9</b>
+  </div>
+  <p>柱子之间的<b>凹槽</b>会积水。每个格子宽度为 1，能积的水取决于它左右两边最高的墙：</p>
+  <svg viewBox="0 0 800 340">
+    <!-- baseline -->
+    <line x1="30" y1="290" x2="770" y2="290" stroke="#3d3d5c" stroke-width="2"/>
+    <!-- bars: [4,2,0,3,2,5], unit=40, base=290 -->
+    <rect x="80"  y="130" width="70" height="160" rx="4" fill="#5c6370" stroke="#7a7a99"/>
+    <rect x="170" y="210" width="70" height="80"  rx="4" fill="#5c6370" stroke="#7a7a99"/>
+    <!-- idx2 height 0: nothing -->
+    <rect x="350" y="170" width="70" height="120" rx="4" fill="#5c6370" stroke="#7a7a99"/>
+    <rect x="440" y="210" width="70" height="80"  rx="4" fill="#5c6370" stroke="#7a7a99"/>
+    <rect x="530" y="90"  width="70" height="200" rx="4" fill="#5c6370" stroke="#7a7a99"/>
+    <!-- water (blue, translucent) -->
+    <rect x="170" y="130" width="70" height="80"  fill="#4d9de0" opacity="0.55"/>
+    <rect x="260" y="130" width="80" height="160" fill="#4d9de0" opacity="0.55"/>
+    <rect x="350" y="130" width="70" height="40"  fill="#4d9de0" opacity="0.55"/>
+    <rect x="440" y="130" width="70" height="80"  fill="#4d9de0" opacity="0.55"/>
+    <!-- indices + heights -->
+    <g font-size="12" fill="#6c6c8c" text-anchor="middle">
+      <text x="115" y="310">0</text><text x="205" y="310">1</text>
+      <text x="290" y="310">2</text><text x="385" y="310">3</text>
+      <text x="475" y="310">4</text><text x="565" y="310">5</text>
+    </g>
+    <g font-size="13" fill="#e0e0f0" text-anchor="middle" font-weight="bold">
+      <text x="115" y="120">4</text><text x="205" y="200">2</text>
+      <text x="290" y="280">0</text><text x="385" y="160">3</text>
+      <text x="475" y="200">2</text><text x="565" y="80">5</text>
+    </g>
+    <!-- water annotation -->
+    <text x="640" y="140" fill="#4d9de0" font-size="14" font-weight="bold">💧 蓝色 = 积水</text>
+    <text x="640" y="162" fill="#4d9de0" font-size="13">下标 1~4 之间形成凹槽</text>
+    <text x="640" y="182" fill="#4d9de0" font-size="13">共接住 9 个单位的水</text>
+    <g font-size="11" fill="#6c6c8c" text-anchor="middle">
+      <text x="290" y="125">水 4 格</text>
+      <text x="205" y="125" dx="0" dy="0"></text>
+    </g>
+  </svg>
+  <div class="legend">
+    <span class="c1">柱子</span><span class="c2">积水</span>
+  </div>
+</div>
+
+<!-- ==================== 核心思路 ==================== -->
+<div class="card">
+  <h2><span class="step">★</span>核心思路：一句话</h2>
+  <p>直觉上，每个格子能存的水 = <code>min(左边最高的墙, 右边最高的墙) - 自己的高度</code>（短板效应）。但这题的单调栈解法换了一个更巧的视角——<b>不按"柱子"竖着算，而是按"水层"横着算</b>：</p>
+  <div class="formula-box">
+    <div class="f">弹出栈顶 = 找到一个「左墙 − 水底 − 右墙」的凹槽</div>
+    <div class="f">这一层的水 = ( min(左墙, 右墙) − 水底 ) × ( 右墙下标 − 左墙下标 − 1 )</div>
+    <div class="hint">对应代码：dh = min(height[left], h) - bottom_h &nbsp;&nbsp; ans += dh * (i - left - 1)</div>
+  </div>
+  <p>栈里存的是<b>下标</b>，对应柱子高度<b>从栈底到栈顶严格递减</b>。当来了一个更高的柱子 <code>h</code>，说明<b>右墙到了</b>，栈顶那些比它矮的柱子上面都可以积水——逐个弹出，每弹一个就结算一层横向的水。</p>
+</div>
+
+<!-- ==================== 步骤 1 ==================== -->
+<div class="card">
+  <h2><span class="step">第 1 步</span>单调栈到底在维护什么？</h2>
+  <p>想象从左往右扫描，栈里存的是"暂时还看不到右墙的柱子"。因为高度递减，栈里任意相邻两个柱子之间都形成一个<b>还没灌水的坑</b>：</p>
+  <svg viewBox="0 0 800 280">
+    <!-- bars [4,2,0] -->
+    <line x1="60" y1="230" x2="740" y2="230" stroke="#3d3d5c" stroke-width="2"/>
+    <rect x="100" y="70"  width="70" height="160" rx="4" fill="#5c6370" stroke="#7a7a99"/>
+    <rect x="210" y="150" width="70" height="80"  rx="4" fill="#5c6370" stroke="#7a7a99"/>
+    <!-- idx2 h=0 -->
+    <text x="360" y="222" font-size="13" fill="#6c6c8c" text-anchor="middle">下标2, 高度0</text>
+    <!-- incoming wall -->
+    <rect x="560" y="110" width="70" height="120" rx="4" fill="#43aa8b" stroke="#5ec9ae"/>
+    <text x="595" y="100" font-size="13" fill="#43aa8b" text-anchor="middle" font-weight="bold">新柱子 h=3</text>
+    <text x="595" y="84" font-size="12" fill="#43aa8b" text-anchor="middle">右墙来了！</text>
+    <!-- arrow -->
+    <path d="M 655 170 Q 690 170 690 200 Q 690 225 470 225 Q 400 225 400 200" fill="none" stroke="#f9c74f" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6" fill="none" stroke="#f9c74f" stroke-width="1.5"/>
+      </marker>
+    </defs>
+    <g font-size="13" fill="#e0e0f0" text-anchor="middle" font-weight="bold">
+      <text x="135" y="60">4</text><text x="245" y="140">2</text>
+    </g>
+    <g font-size="12" fill="#6c6c8c" text-anchor="middle">
+      <text x="135" y="250">0</text><text x="245" y="250">1</text><text x="320" y="250">2</text><text x="595" y="250">3</text>
+    </g>
+    <!-- stack visual -->
+    <rect x="620" y="30" width="150" height="26" rx="5" fill="#32324e" stroke="#f9c74f"/>
+    <text x="695" y="48" font-size="12" fill="#f9c74f" text-anchor="middle">栈（底→顶）: [0, 1, 2]</text>
+    <text x="695" y="16" font-size="12" fill="#6c6c8c" text-anchor="middle">高度递减 4 &gt; 2 &gt; 0</text>
+  </svg>
+  <ul class="points">
+    <li><b>栈为什么递减？</b> 一旦出现更高的柱子，之前那些矮柱子上方立刻能存水，会被弹掉。所以能留在栈里的，永远是"右边还没出现过比自己高的"柱子 → 天然递减。</li>
+    <li><b>什么时候触发结算？</b> 当前的 <code>h</code> 比栈顶高（<code>height[st[-1]] &lt;= h</code>），当前柱子就是某个坑的<b>右墙</b>。</li>
+  </ul>
+</div>
+
+<!-- ==================== 步骤 2 ==================== -->
+<div class="card">
+  <h2><span class="step">第 2 步</span>弹一次栈 = 灌一层水（三元组：左墙、水底、右墙）</h2>
+  <p>以 <code>i=3, h=3</code> 第一次弹栈为例。弹出下标 2（高度 0，它是<b>水底</b>），弹完后栈顶是下标 1（高度 2，它是<b>左墙</b>），当前柱子 i=3 是<b>右墙</b>：</p>
+  <svg viewBox="0 0 800 300">
+    <line x1="60" y1="240" x2="740" y2="240" stroke="#3d3d5c" stroke-width="2"/>
+    <!-- left wall idx0 h4 -->
+    <rect x="100" y="80"  width="70" height="160" rx="4" fill="#5c6370" stroke="#7a7a99"/>
+    <!-- left wall idx1 h2 (after pop, st[-1]) -->
+    <rect x="210" y="160" width="70" height="80"  rx="4" fill="#f9c74f" opacity="0.85"/>
+    <!-- bottom idx2 h0 -->
+    <rect x="320" y="236" width="70" height="4"  rx="2" fill="#e07070"/>
+    <!-- right wall idx3 h3 -->
+    <rect x="430" y="120" width="70" height="120" rx="4" fill="#43aa8b" opacity="0.9"/>
+    <!-- water strip: level 0->2 over idx2, width 1 -->
+    <rect x="320" y="160" width="70" height="80" fill="#4d9de0" opacity="0.55"/>
+    <g font-size="12" fill="#6c6c8c" text-anchor="middle">
+      <text x="135" y="260">0</text><text x="245" y="260">1</text><text x="355" y="260">2</text><text x="465" y="260">3</text>
+    </g>
+    <g font-size="13" fill="#e0e0f0" text-anchor="middle" font-weight="bold">
+      <text x="135" y="70">4</text><text x="245" y="150">2</text><text x="355" y="228">0</text><text x="465" y="110">3</text>
+    </g>
+    <!-- labels -->
+    <text x="245" y="135" font-size="12" fill="#f9c74f" text-anchor="middle" font-weight="bold">左墙 left</text>
+    <text x="355" y="205" font-size="12" fill="#e07070" text-anchor="middle" font-weight="bold">水底</text>
+    <text x="355" y="150" font-size="12" fill="#4d9de0" text-anchor="middle" font-weight="bold">灌水 dh=2</text>
+    <text x="465" y="95" font-size="12" fill="#43aa8b" text-anchor="middle" font-weight="bold">右墙 i</text>
+    <!-- formula -->
+    <rect x="560" y="120" width="220" height="110" rx="8" fill="none" stroke="#f9c74f" stroke-dasharray="5 4"/>
+    <text x="670" y="148" font-size="13" fill="#f9c74f" text-anchor="middle" font-family="Consolas">dh = min(2, 3) - 0 = 2</text>
+    <text x="670" y="172" font-size="13" fill="#f9c74f" text-anchor="middle" font-family="Consolas">宽 = 3 - 1 - 1 = 1</text>
+    <text x="670" y="200" font-size="14" fill="#43aa8b" text-anchor="middle" font-family="Consolas" font-weight="bold">ans += 2 × 1 = 2</text>
+  </svg>
+  <p>注意这里灌水的<b>高度</b>只到 <code>min(左墙2, 右墙3) = 2</code>——水面由<b>矮的那堵墙</b>决定（短板效应），超过短板的水会从左边溢出去。</p>
+</div>
+
+<!-- ==================== 步骤 3 ==================== -->
+<div class="card">
+  <h2><span class="step">第 3 步</span>为什么是"一层一层"灌？（while 循环的精髓）</h2>
+  <p>弹掉下标 2 之后，<b>while 循环没有停</b>：栈顶变成下标 1（高度 2），仍然 ≤ h=3，继续弹！此时"水底"换成了下标 1，左墙换成下标 0（高度 4）：</p>
+  <svg viewBox="0 0 800 300">
+    <line x1="60" y1="240" x2="740" y2="240" stroke="#3d3d5c" stroke-width="2"/>
+    <rect x="100" y="80"  width="70" height="160" rx="4" fill="#f9c74f" opacity="0.85"/>
+    <rect x="210" y="160" width="70" height="80"  rx="4" fill="#e07070"/>
+    <rect x="430" y="120" width="70" height="120" rx="4" fill="#43aa8b" opacity="0.9"/>
+    <!-- first layer already filled -->
+    <rect x="320" y="160" width="70" height="80" fill="#4d9de0" opacity="0.45"/>
+    <!-- second layer: level 2->3 over idx 1,2 -->
+    <rect x="210" y="120" width="180" height="40" fill="#4d9de0" opacity="0.65"/>
+    <g font-size="12" fill="#6c6c8c" text-anchor="middle">
+      <text x="135" y="260">0</text><text x="245" y="260">1</text><text x="355" y="260">2</text><text x="465" y="260">3</text>
+    </g>
+    <g font-size="13" fill="#e0e0f0" text-anchor="middle" font-weight="bold">
+      <text x="135" y="70">4</text><text x="245" y="150">2</text><text x="465" y="110">3</text>
+    </g>
+    <text x="135" y="55" font-size="12" fill="#f9c74f" text-anchor="middle" font-weight="bold">左墙 left=0</text>
+    <text x="245" y="220" font-size="12" fill="#e07070" text-anchor="middle" font-weight="bold">水底</text>
+    <text x="300" y="112" font-size="12" fill="#4d9de0" text-anchor="middle" font-weight="bold">第 2 层水 dh=1</text>
+    <text x="465" y="95" font-size="12" fill="#43aa8b" text-anchor="middle" font-weight="bold">右墙 i=3</text>
+    <rect x="560" y="120" width="220" height="110" rx="8" fill="none" stroke="#f9c74f" stroke-dasharray="5 4"/>
+    <text x="670" y="148" font-size="13" fill="#f9c74f" text-anchor="middle" font-family="Consolas">dh = min(4, 3) - 2 = 1</text>
+    <text x="670" y="172" font-size="13" fill="#f9c74f" text-anchor="middle" font-family="Consolas">宽 = 3 - 0 - 1 = 2</text>
+    <text x="670" y="200" font-size="14" fill="#43aa8b" text-anchor="middle" font-family="Consolas" font-weight="bold">ans += 1 × 2 = 2</text>
+  </svg>
+  <p>同一个右墙 i=3，连续弹了两次栈，灌了<b>两层</b>水：先灌"0→2"这层（浅蓝），再灌"2→3"这层（深蓝）。这就是"横向逐层"的含义——<b>每弹一次栈就结算一个高度区间的水层</b>，while 循环保证把这个右墙能灌的所有层全部灌满，才把 i 压入栈。</p>
+  <p>现在 ans = 2 + 2 = 4，正是下标 2 上方的水（4 格）✓</p>
+</div>
+
+<!-- ==================== 步骤 4 ==================== -->
+<div class="card">
+  <h2><span class="step">第 4 步</span>栈空了为什么要 break？</h2>
+  <p>扫到 <code>i=5, h=5</code> 时会连续弹三次。前两次正常结算，第三次弹出下标 0（高度 4）——此时<b>栈空了，它左边没有墙</b>：</p>
+  <svg viewBox="0 0 800 240">
+    <line x1="60" y1="190" x2="740" y2="190" stroke="#3d3d5c" stroke-width="2"/>
+    <rect x="100" y="30" width="70" height="160" rx="4" fill="#e07070" opacity="0.9"/>
+    <rect x="430" y="190" width="0" height="0" fill="none"/>
+    <!-- water already filled at level 3->4 -->
+    <rect x="210" y="70" width="290" height="40" fill="#4d9de0" opacity="0.65"/>
+    <rect x="170" y="110" width="70" height="80" fill="#4d9de0" opacity="0.45"/>
+    <rect x="320" y="110" width="70" height="80" fill="#4d9de0" opacity="0.45"/>
+    <!-- right wall idx5 -->
+    <rect x="530" y="30" width="70" height="160" rx="4" fill="#43aa8b" opacity="0.9"/>
+    <g font-size="12" fill="#6c6c8c" text-anchor="middle">
+      <text x="135" y="210">0</text><text x="205" y="210">1</text><text x="355" y="210">2</text><text x="475" y="210">4</text><text x="565" y="210">5</text>
+    </g>
+    <text x="135" y="22" font-size="12" fill="#e07070" text-anchor="middle" font-weight="bold">弹它时栈空</text>
+    <text x="565" y="22" font-size="12" fill="#43aa8b" text-anchor="middle" font-weight="bold">右墙 h=5</text>
+    <text x="370" y="140" font-size="12" fill="#4d9de0" text-anchor="middle">已灌好的水</text>
+    <rect x="580" y="60" width="190" height="100" rx="8" fill="none" stroke="#e07070" stroke-dasharray="5 4"/>
+    <text x="675" y="90" font-size="13" fill="#e07070" text-anchor="middle">下标0 是目前最高的左边界</text>
+    <text x="675" y="112" font-size="13" fill="#e07070" text-anchor="middle">它左边没有任何墙能拦水</text>
+    <text x="675" y="140" font-size="13" fill="#43aa8b" text-anchor="middle" font-weight="bold">→ break，这层不算水</text>
+  </svg>
+  <p><code>if not st: break</code> 的含义：弹出的柱子是<b>全局最高的边界墙</b>，没有左墙和它配对，它上方的水会一直向左流走，接不住。所以直接 break，把当前柱子压栈，继续往右扫。</p>
+</div>
+
+<!-- ==================== 步骤 5 ==================== -->
+<div class="card">
+  <h2><span class="step">第 5 步</span>完整模拟：[4,2,0,3,2,5]</h2>
+  <p>把整个过程浓缩成事件表（只列有动作的步骤，"—"表示无弹栈）：</p>
+  <table>
+    <tr><th>i</th><th>h</th><th>动作</th><th>弹出(水底)</th><th>左墙</th><th>dh = min(左,右)−底</th><th>宽 = i−left−1</th><th>本层水</th><th>ans</th></tr>
+    <tr><td>0</td><td>4</td><td>压栈</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+    <tr><td>1</td><td>2</td><td>4&gt;2 压栈</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+    <tr><td>2</td><td>0</td><td>2&gt;0 压栈</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+    <tr class="hl"><td>3</td><td>3</td><td>弹 2 → 弹 1 → 压栈</td><td>下标2 (h=0)</td><td>下标1 (h=2)</td><td>min(2,3)−0 = 2</td><td>3−1−1 = 1</td><td>2</td><td>2</td></tr>
+    <tr class="hl"><td>3</td><td>3</td><td>（继续弹）</td><td>下标1 (h=2)</td><td>下标0 (h=4)</td><td>min(4,3)−2 = 1</td><td>3−0−1 = 2</td><td>2</td><td><b>4</b></td></tr>
+    <tr><td>4</td><td>2</td><td>3&gt;2 压栈</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>4</td></tr>
+    <tr class="hl"><td>5</td><td>5</td><td>弹 4 → 弹 3 → 弹 0(栈空) → 压栈</td><td>下标4 (h=2)</td><td>下标3 (h=3)</td><td>min(3,5)−2 = 1</td><td>5−3−1 = 1</td><td>1</td><td>5</td></tr>
+    <tr class="hl"><td>5</td><td>5</td><td>（继续弹）</td><td>下标3 (h=3)</td><td>下标0 (h=4)</td><td>min(4,5)−3 = 1</td><td>5−0−1 = 4</td><td>4</td><td><b>9</b></td></tr>
+    <tr class="gn"><td>5</td><td>5</td><td>弹下标0 → 栈空 break</td><td>下标0 (h=4)</td><td>无</td><td>—</td><td>—</td><td>0</td><td><b>9 ✅</b></td></tr>
+  </table>
+  <p>全部水层加起来：2 + 2 + 1 + 4 = <b>9</b>，与按列计算的结果完全一致。每个下标最多进栈一次、出栈一次，所以虽然有两层循环，总操作数仍是 O(n)。</p>
+</div>
+
+<!-- ==================== 代码 ==================== -->
+<div class="card">
+  <h2><span class="step">第 6 步</span>代码逐行讲解</h2>
+<div class="code-block"><pre><span class="kw">class</span> <span class="fn">Solution</span>:
+    <span class="kw">def</span> <span class="fn">trap</span>(self, height: List[<span class="fn">int</span>]) <span class="op">-&gt;</span> <span class="fn">int</span>:
+        ans <span class="op">=</span> <span class="num">0</span>
+        st <span class="op">=</span> []                                    <span class="cmt"># 栈：存下标，对应高度从底到顶递减</span>
+        <span class="kw">for</span> i, h <span class="kw">in</span> <span class="fn">enumerate</span>(height):      <span class="cmt"># h 就是眼前的柱子（潜在的右墙）</span>
+            <span class="kw">while</span> st <span class="kw">and</span> height[st[<span class="op">-1</span>]] <span class="op">&lt;=</span> h:   <span class="cmt"># 栈顶比它矮 → 右墙到了，开始结算</span>
+                bottom_h <span class="op">=</span> height[st.<span class="fn">pop</span>()]    <span class="cmt"># 弹出的柱子 = 这一层水的水底</span>
+                <span class="kw">if</span> <span class="kw">not</span> st:                            <span class="cmt"># 水底左边没墙了 → 接不住水</span>
+                    <span class="kw">break</span>
+                left <span class="op">=</span> st[<span class="op">-1</span>]                         <span class="cmt"># 新的栈顶 = 左墙</span>
+                dh <span class="op">=</span> <span class="fn">min</span>(height[left], h) <span class="op">-</span> bottom_h  <span class="cmt"># 水层高度（短板 − 水底）</span>
+                ans <span class="op">+=</span> dh <span class="op">*</span> (i <span class="op">-</span> left <span class="op">-</span> <span class="num">1</span>)           <span class="cmt"># 高 × 宽（左右墙中间的格子数）</span>
+            st.<span class="fn">append</span>(i)                             <span class="cmt"># 当前柱子入栈，等它的右墙</span>
+        <span class="kw">return</span> ans</pre></div>
+  <ul class="points">
+    <li><b>栈存下标不存高度</b>：宽度要用下标算（<code>i - left - 1</code>），高度随取随查。</li>
+    <li><b>循环条件是 <code>&lt;=</code> 而不是 <code>&lt;</code></b>：等高的柱子也弹。等高柱子之间那一层水高度为 0（dh=0），弹掉不影响结果，还能保持栈的严格递减，让后续结算更干净。</li>
+    <li><b>最后一定要 append(i)</b>：当前柱子即使刚当完右墙，自己也要入栈——它可能是更右边某个坑的左墙。</li>
+    <li><b>为什么不会漏算/重算</b>：每格水都被"某一次弹栈"结算且仅结算一次。一个高度区间的层，由"水底 = 该区间下方的柱子"唯一对应，弹栈顺序天然保证区间不重不漏。</li>
+  </ul>
+</div>
+
+<!-- ==================== 优化 ==================== -->
+<div class="card">
+  <h2><span class="step">◆</span>延伸：双指针法（O(1) 空间）</h2>
+  <p>回到"按列竖算"的直觉：每列的水 = <code>min(左边最高, 右边最高) - 自身</code>。用左右两个指针配合"左侧见过的最大值 leftMax / 右侧见过的最大值 rightMax"，每次移动<b>较矮的一侧</b>就能立刻结算那一列——因为矮的一侧已经知道自己的短板就是答案：</p>
+<div class="code-block"><pre><span class="kw">class</span> <span class="fn">Solution</span>:
+    <span class="kw">def</span> <span class="fn">trap</span>(self, height: List[<span class="fn">int</span>]) <span class="op">-&gt;</span> <span class="fn">int</span>:
+        ans <span class="op">=</span> left <span class="op">=</span> right <span class="op">=</span> <span class="num">0</span>
+        l, r <span class="op">=</span> <span class="num">0</span>, <span class="fn">len</span>(height) <span class="op">-</span> <span class="num">1</span>
+        left_max <span class="op">=</span> right_max <span class="op">=</span> <span class="num">0</span>
+        <span class="kw">while</span> l <span class="op">&lt;</span> r:
+            left_max, right_max <span class="op">=</span> <span class="fn">max</span>(left_max, height[l]), <span class="fn">max</span>(right_max, height[r])
+            <span class="kw">if</span> left_max <span class="op">&lt;</span> right_max:          <span class="cmt"># 左侧是短板，右墙肯定足够高</span>
+                ans <span class="op">+=</span> left_max <span class="op">-</span> height[l]     <span class="cmt"># 这列的水只由 left_max 决定</span>
+                l <span class="op">+=</span> <span class="num">1</span>
+            <span class="kw">else</span>:
+                ans <span class="op">+=</span> right_max <span class="op">-</span> height[r]
+                r <span class="op">-=</span> <span class="num">1</span>
+        <span class="kw">return</span> ans</pre></div>
+  <p>关键洞察：当 <code>left_max &lt; right_max</code> 时，位置 l 的水位 <code>min(左最高, 右最高)</code> 一定等于 <code>left_max</code>（右边存在一个 ≥ right_max &gt; left_max 的墙挡着），无需知道右边最高到底多高——<b>短板已知，直接结算</b>。</p>
+  <p>两种视角对比：单调栈<b>横着逐层</b>算，双指针<b>竖着逐列</b>算，殊途同归。</p>
+</div>
+
+<!-- ==================== 复杂度 ==================== -->
+<div class="card">
+  <h2>复杂度分析</h2>
+  <div class="complexity">
+    <div class="box"><div class="label">时间复杂度</div><div class="val">O(n)</div></div>
+    <div class="box"><div class="label">空间复杂度（单调栈）</div><div class="val">O(n)</div></div>
+    <div class="box"><div class="label">空间复杂度（双指针）</div><div class="val">O(1)</div></div>
+  </div>
+  <p style="margin-top:12px;">时间 O(n)：虽然写了 while 嵌套在 for 里，但每个下标恰好入栈一次、出栈一次，总操作数 ≤ 2n，均摊到每列就是 O(1)。</p>
+</div>
+
+<!-- ==================== 总结 ==================== -->
+<div class="card">
+  <h2>一句话总结</h2>
+  <p class="summary">栈维护递减的"待灌水"柱子，新柱子更高就是右墙来了——弹出水底、配对左墙，一层一层横向结算是 <code>min(左墙,右墙) − 水底</code> 乘上两墙之间的宽度。</p>
+</div>
+
+</div>
+</body>
+</html>

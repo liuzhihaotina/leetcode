@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>45. 跳跃游戏 II</title>
+<style>
+:root {
+  --bg: #1e1e2e;
+  --card: #282840;
+  --text: #e0e0f0;
+  --muted: #6c6c8c;
+  --accent: #f9c74f;
+  --green: #43aa8b;
+  --red: #f94144;
+  --blue: #577590;
+  --purple: #c792ea;
+  --code-bg: #1a1a2e;
+  --border: #3a3a5c;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+  line-height: 1.7;
+  padding: 20px;
+}
+.container { max-width: 820px; margin: 0 auto; }
+
+.header { text-align: center; padding: 40px 0 20px; }
+.header h1 { font-size: 1.8rem; margin-bottom: 12px; }
+.header .meta { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.badge { padding: 3px 12px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+.badge.medium { background: rgba(249,199,79,0.2); color: var(--accent); border: 1px solid var(--accent); }
+.badge.tag { background: rgba(87,117,144,0.2); color: #8dabce; border: 1px solid var(--blue); }
+
+.card {
+  background: var(--card); border-radius: 12px; padding: 24px;
+  margin-bottom: 20px; border: 1px solid var(--border);
+}
+.card h2 {
+  font-size: 1.2rem; color: var(--accent); margin-bottom: 14px;
+  border-bottom: 1px solid var(--border); padding-bottom: 8px;
+}
+.card p { margin-bottom: 10px; }
+.example {
+  background: var(--code-bg); border-radius: 8px; padding: 14px;
+  margin: 10px 0; font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.88rem;
+}
+.example .label { color: var(--muted); }
+.example .out { color: var(--green); font-weight: 700; }
+
+.formula-box {
+  background: var(--code-bg); border: 2px dashed var(--accent);
+  border-radius: 8px; padding: 20px; text-align: center; margin: 20px 0;
+  font-family: "JetBrains Mono", monospace; font-size: 1rem;
+  color: var(--accent); line-height: 1.8;
+}
+.formula-box .small { font-size: 0.82rem; color: var(--text); }
+
+.svg-wrap { text-align: center; margin: 16px 0; overflow-x: auto; }
+.svg-wrap svg { max-width: 100%; height: auto; }
+.svg-caption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+
+.code-block {
+  background: var(--code-bg); border-radius: 8px; padding: 18px;
+  margin: 12px 0; overflow-x: auto; font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.85rem; line-height: 1.6;
+}
+.code-block pre { margin: 0; }
+.code-block .kw { color: #c792ea; }
+.code-block .fn { color: #82aaff; }
+.code-block .num { color: #f78c6c; }
+.code-block .cmt { color: #546e7a; font-style: italic; }
+.code-block .op { color: #89ddff; }
+.code-block .str { color: #c3e88d; }
+.code-block .dec { color: #ffcb6b; }
+
+.key-points { list-style: none; padding-left: 0; }
+.key-points li {
+  padding: 8px 0 8px 24px; position: relative;
+  border-bottom: 1px solid rgba(58,58,92,0.5);
+}
+.key-points li::before { content: "▸"; position: absolute; left: 6px; color: var(--accent); }
+.key-points li:last-child { border-bottom: none; }
+
+.complexity { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.complexity .box {
+  background: var(--code-bg); border-radius: 8px; padding: 14px 28px;
+  text-align: center; border: 1px solid var(--border);
+}
+.complexity .box .label { color: var(--muted); font-size: 0.8rem; }
+.complexity .box .value { font-size: 1.1rem; font-weight: 700; color: var(--green); }
+
+.summary {
+  text-align: center; padding: 20px; margin-top: 10px;
+  background: rgba(249,199,79,0.08); border-radius: 12px;
+  border: 1px solid var(--accent);
+}
+.summary p { font-size: 1.05rem; color: var(--accent); }
+
+table.step-table {
+  width: 100%; border-collapse: collapse; margin: 12px 0;
+  font-family: "JetBrains Mono", monospace; font-size: 0.82rem;
+}
+table.step-table th, table.step-table td {
+  border: 1px solid var(--border); padding: 7px 5px; text-align: center;
+}
+table.step-table th { background: var(--code-bg); color: var(--accent); }
+table.step-table td { background: var(--card); }
+table.step-table td.jump { color: var(--green); font-weight: 700; }
+table.step-table td.update { color: var(--accent); font-weight: 700; }
+table.step-table td.idle { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <h1>45. 跳跃游戏 II</h1>
+  <div class="meta">
+    <span class="badge medium">中等</span>
+    <span class="badge tag">贪心</span>
+    <span class="badge tag">BFS</span>
+    <span class="badge tag">数组</span>
+  </div>
+</div>
+
+<!-- ===== PROBLEM ===== -->
+<div class="card">
+  <h2>题目描述</h2>
+  <p>给定一个长度为 n 的 0 索引整数数组 <code>nums</code>，初始位于位置 0。<code>nums[i]</code> 表示从位置 i 最多可以跳的步数。</p>
+  <p>返回到达<strong>最后一个位置</strong>的最少跳跃次数。题目保证一定能到达末尾。</p>
+  <div class="example">
+    <span class="label">输入:</span> nums = [2, 3, 1, 1, 4]<br>
+    <span class="label">输出:</span> <span class="out">2</span><br>
+    <span class="label">解释:</span> 跳到位置 1 (nums[1]=3)，再跳到末尾，共 2 步
+  </div>
+  <div class="example">
+    <span class="label">输入:</span> nums = [2, 3, 0, 1, 4]<br>
+    <span class="label">输出:</span> <span class="out">2</span><br>
+    <span class="label">解释:</span> 0 → 1 → 4，共 2 步
+  </div>
+</div>
+
+<!-- ===== CORE IDEA ===== -->
+<div class="card">
+  <h2>核心思路</h2>
+  <p>这题本质是 <strong>BFS 分层</strong>：每次跳跃能覆盖一段连续区间，走完当前区间就需要再跳一次来扩展。</p>
+  <p>用两个指针：<code>cur_end</code> = 当前跳跃能覆盖的右边界，<code>next_end</code> = 下一跳能覆盖的最远右边界。走到 <code>cur_end</code> 时就必须跳了。</p>
+
+  <div class="formula-box">
+    遍历 i = 0 ~ n-2：<br>
+    <span class="small">
+      ① next_end = max(next_end, i + nums[i])  → 记录下一跳的最远点<br>
+      ② i == cur_end 时 → 跳！cur_end = next_end, ans++
+    </span>
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ar45g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#43aa8b"/>
+        </marker>
+        <marker id="ar45y" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#f9c74f"/>
+        </marker>
+      </defs>
+
+      <!-- Level 0: just position 0 -->
+      <rect x="40" y="30" width="80" height="40" rx="6" fill="rgba(87,117,144,0.15)" stroke="#577590" stroke-width="1.5"/>
+      <text x="80" y="55" text-anchor="middle" fill="#8dabce" font-size="15" font-weight="bold">2</text>
+      <text x="80" y="84" text-anchor="middle" fill="#577590" font-size="11">第0层 (0跳)</text>
+
+      <!-- Bridge 1 arrow -->
+      <path d="M 120 45 Q 180 15 260 45" stroke="#f9c74f" stroke-width="2.5" fill="none" stroke-dasharray="5,3" marker-end="url(#ar45y)"/>
+      <text x="190" y="12" text-anchor="middle" fill="#f9c74f" font-size="11" font-weight="bold">第1跳</text>
+
+      <!-- Level 1: positions 1-2 -->
+      <rect x="140" y="80" width="80" height="40" rx="6" fill="rgba(249,199,79,0.15)" stroke="#f9c74f" stroke-width="2"/>
+      <text x="180" y="105" text-anchor="middle" fill="#f9c74f" font-size="15" font-weight="bold">3</text>
+      <rect x="240" y="80" width="80" height="40" rx="6" fill="rgba(249,199,79,0.15)" stroke="#f9c74f" stroke-width="2"/>
+      <text x="280" y="105" text-anchor="middle" fill="#f9c74f" font-size="15" font-weight="bold">1</text>
+      <text x="210" y="134" text-anchor="middle" fill="#f9c74f" font-size="11">第1层 (1跳)</text>
+
+      <!-- Bridge 2 arrow -->
+      <path d="M 320 95 Q 380 65 460 95" stroke="#43aa8b" stroke-width="2.5" fill="none" stroke-dasharray="5,3" marker-end="url(#ar45g)"/>
+      <text x="390" y="62" text-anchor="middle" fill="#43aa8b" font-size="11" font-weight="bold">第2跳</text>
+
+      <!-- Level 2: positions 3-4 -->
+      <rect x="340" y="130" width="80" height="40" rx="6" fill="rgba(67,170,139,0.15)" stroke="#43aa8b" stroke-width="2"/>
+      <text x="380" y="155" text-anchor="middle" fill="#43aa8b" font-size="15" font-weight="bold">1</text>
+      <rect x="440" y="130" width="80" height="40" rx="6" fill="rgba(67,170,139,0.2)" stroke="#43aa8b" stroke-width="2.5"/>
+      <text x="480" y="155" text-anchor="middle" fill="#43aa8b" font-size="15" font-weight="bold">4</text>
+      <text x="410" y="184" text-anchor="middle" fill="#43aa8b" font-size="11">第2层 (2跳) ✅ 到终点</text>
+
+      <!-- Index labels -->
+      <text x="80" y="220" text-anchor="middle" fill="#6c6c8c" font-size="10">i=0</text>
+      <text x="180" y="220" text-anchor="middle" fill="#6c6c8c" font-size="10">i=1</text>
+      <text x="280" y="220" text-anchor="middle" fill="#6c6c8c" font-size="10">i=2</text>
+      <text x="380" y="220" text-anchor="middle" fill="#6c6c8c" font-size="10">i=3</text>
+      <text x="480" y="220" text-anchor="middle" fill="#6c6c8c" font-size="10">i=4 (终点)</text>
+    </svg>
+    <div class="svg-caption">BFS 分层：每跳一次扩展一段区间，区间交叠即覆盖所有可达位置</div>
+  </div>
+
+  <p>关键洞察：<strong>不需要关心具体从哪个位置跳，只需要知道「当前这跳能覆盖到哪里」和「下一跳能覆盖到哪里」</strong>。走完当前覆盖范围就强制跳一次，用贪心保证每跳覆盖最远。</p>
+</div>
+
+<!-- ===== STEP 1: Walkthrough ===== -->
+<div class="card">
+  <h2>逐步推演：nums = [2, 3, 1, 1, 4]</h2>
+
+  <table class="step-table">
+    <tr>
+      <th>i</th><th>nums[i]</th><th>next_end 更新</th><th>i == cur_end?</th><th>动作</th><th>ans</th>
+    </tr>
+    <tr>
+      <td>0</td><td>2</td><td class="update">max(0, 0+2) = 2</td>
+      <td class="jump">0 == 0 ✓</td>
+      <td class="jump">跳！cur_end → 2</td>
+      <td class="jump">1</td>
+    </tr>
+    <tr>
+      <td>1</td><td>3</td><td class="update">max(2, 1+3) = 4</td>
+      <td class="idle">1 ≠ 2</td>
+      <td class="idle">继续走，记录 next_end</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>2</td><td>1</td><td class="update">max(4, 2+1) = 4</td>
+      <td class="jump">2 == 2 ✓</td>
+      <td class="jump">跳！cur_end → 4</td>
+      <td class="jump">2</td>
+    </tr>
+    <tr>
+      <td>3</td><td>1</td><td class="update">max(4, 3+1) = 4</td>
+      <td class="idle">3 ≠ 4</td>
+      <td class="idle">继续走（循环到此结束）</td>
+      <td>2</td>
+    </tr>
+  </table>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 720 340" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ar2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 z" fill="#43aa8b"/>
+        </marker>
+      </defs>
+
+      <!-- ===== i=0: cur_end=0, next_end=2, JUMP ===== -->
+      <text x="360" y="20" text-anchor="middle" fill="#f9c74f" font-size="13" font-weight="bold">i=0: next_end=0+2=2, i==cur_end(0) → 跳! cur_end→2, ans=1</text>
+
+      <!-- cells -->
+      <rect x="40" y="32" width="80" height="38" rx="6" fill="rgba(249,199,79,0.15)" stroke="#f9c74f" stroke-width="2.5"/>
+      <text x="80" y="56" text-anchor="middle" fill="#f9c74f" font-size="15" font-weight="bold">2</text>
+      <text x="80" y="84" text-anchor="middle" fill="#f9c74f" font-size="10">← i=0</text>
+
+      <rect x="140" y="32" width="80" height="38" rx="6" fill="#1a1a2e" stroke="#3a3a5c" stroke-width="1"/>
+      <text x="180" y="56" text-anchor="middle" fill="#6c6c8c" font-size="15">3</text>
+      <rect x="240" y="32" width="80" height="38" rx="6" fill="#1a1a2e" stroke="#3a3a5c" stroke-width="1"/>
+      <text x="280" y="56" text-anchor="middle" fill="#6c6c8c" font-size="15">1</text>
+      <rect x="340" y="32" width="80" height="38" rx="6" fill="#1a1a2e" stroke="#3a3a5c" stroke-width="1"/>
+      <text x="380" y="56" text-anchor="middle" fill="#6c6c8c" font-size="15">1</text>
+      <rect x="440" y="32" width="80" height="38" rx="6" fill="rgba(67,170,139,0.1)" stroke="#43aa8b" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <text x="480" y="56" text-anchor="middle" fill="#43aa8b" font-size="15">4</text>
+
+      <!-- cur_end bar (0) -->
+      <rect x="40" y="82" width="80" height="12" rx="3" fill="rgba(87,117,144,0.3)" stroke="#577590" stroke-width="1"/>
+      <text x="130" y="92" fill="#577590" font-size="10">cur_end=0</text>
+
+      <!-- next_end bar (2) → becomes new cur_end -->
+      <rect x="40" y="100" width="280" height="12" rx="3" fill="rgba(249,199,79,0.15)" stroke="#f9c74f" stroke-width="1.5"/>
+      <text x="330" y="110" fill="#f9c74f" font-size="10" font-weight="bold">next_end=2 → 新 cur_end</text>
+
+      <!-- ===== i=1: next_end=4, no jump ===== -->
+      <text x="360" y="140" text-anchor="middle" fill="#8dabce" font-size="13" font-weight="bold">i=1: next_end=max(2, 1+3)=4, i≠cur_end(2) → 不跳，继续</text>
+
+      <rect x="40" y="152" width="80" height="38" rx="6" fill="rgba(87,117,144,0.1)" stroke="#577590" stroke-width="1"/>
+      <text x="80" y="176" text-anchor="middle" fill="#6c6c8c" font-size="15">2</text>
+      <rect x="140" y="152" width="80" height="38" rx="6" fill="rgba(249,199,79,0.15)" stroke="#f9c74f" stroke-width="2.5"/>
+      <text x="180" y="176" text-anchor="middle" fill="#f9c74f" font-size="15" font-weight="bold">3</text>
+      <text x="180" y="204" text-anchor="middle" fill="#f9c74f" font-size="10">← i=1</text>
+      <rect x="240" y="152" width="80" height="38" rx="6" fill="#1a1a2e" stroke="#3a3a5c" stroke-width="1"/>
+      <text x="280" y="176" text-anchor="middle" fill="#6c6c8c" font-size="15">1</text>
+      <rect x="340" y="152" width="80" height="38" rx="6" fill="#1a1a2e" stroke="#3a3a5c" stroke-width="1"/>
+      <text x="380" y="176" text-anchor="middle" fill="#6c6c8c" font-size="15">1</text>
+      <rect x="440" y="152" width="80" height="38" rx="6" fill="rgba(67,170,139,0.1)" stroke="#43aa8b" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <text x="480" y="176" text-anchor="middle" fill="#43aa8b" font-size="15">4</text>
+
+      <!-- cur_end bar (2) -->
+      <rect x="40" y="202" width="280" height="12" rx="3" fill="rgba(249,199,79,0.15)" stroke="#f9c74f" stroke-width="1.5"/>
+      <text x="330" y="212" fill="#f9c74f" font-size="10">cur_end=2 (没变)</text>
+
+      <!-- next_end bar (4) -->
+      <rect x="40" y="220" width="480" height="12" rx="3" fill="rgba(67,170,139,0.12)" stroke="#43aa8b" stroke-width="1.5" stroke-dasharray="4,2"/>
+      <text x="530" y="230" fill="#43aa8b" font-size="10">next_end=4 (蓄力中)</text>
+
+      <!-- ===== i=2: next_end=4, JUMP ===== -->
+      <text x="360" y="260" text-anchor="middle" fill="#43aa8b" font-size="13" font-weight="bold">i=2: next_end=max(4, 2+1)=4, i==cur_end(2) → 跳! cur_end→4, ans=2</text>
+
+      <rect x="40" y="272" width="80" height="38" rx="6" fill="rgba(87,117,144,0.1)" stroke="#577590" stroke-width="1"/>
+      <text x="80" y="296" text-anchor="middle" fill="#6c6c8c" font-size="15">2</text>
+      <rect x="140" y="272" width="80" height="38" rx="6" fill="rgba(87,117,144,0.1)" stroke="#577590" stroke-width="1"/>
+      <text x="180" y="296" text-anchor="middle" fill="#6c6c8c" font-size="15">3</text>
+      <rect x="240" y="272" width="80" height="38" rx="6" fill="rgba(249,199,79,0.15)" stroke="#f9c74f" stroke-width="2.5"/>
+      <text x="280" y="296" text-anchor="middle" fill="#f9c74f" font-size="15" font-weight="bold">1</text>
+      <text x="280" y="324" text-anchor="middle" fill="#f9c74f" font-size="10">← i=2</text>
+      <rect x="340" y="272" width="80" height="38" rx="6" fill="rgba(67,170,139,0.1)" stroke="#43aa8b" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <text x="380" y="296" text-anchor="middle" fill="#43aa8b" font-size="15">1</text>
+      <rect x="440" y="272" width="80" height="38" rx="6" fill="rgba(67,170,139,0.2)" stroke="#43aa8b" stroke-width="2.5"/>
+      <text x="480" y="296" text-anchor="middle" fill="#43aa8b" font-size="15" font-weight="bold">4</text>
+
+      <!-- next_end bar (4) becomes cur_end -->
+      <rect x="40" y="322" width="480" height="12" rx="3" fill="rgba(67,170,139,0.2)" stroke="#43aa8b" stroke-width="2"/>
+      <text x="530" y="332" fill="#43aa8b" font-size="10" font-weight="bold">cur_end=4 ≥ 终点 ✅ ans=2</text>
+    </svg>
+    <div class="svg-caption">三行分别对应三次状态：i=0 跳→i=1 蓄力→i=2 跳，两次跳跃到达终点</div>
+  </div>
+</div>
+
+<!-- ===== STEP 2: BFS analogy ===== -->
+<div class="card">
+  <h2>BFS 分层视角</h2>
+  <p>把每跳一次能到达的位置看作 BFS 的一层。同一层内的所有位置不需要额外跳跃——它们都是「这一跳就能到的」。</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 720 280" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ar3" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 z" fill="#43aa8b"/>
+        </marker>
+      </defs>
+
+      <!-- Layer 0 -->
+      <rect x="20" y="20" width="680" height="50" rx="8" fill="rgba(87,117,144,0.08)" stroke="#577590" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="35" y="45" fill="#577590" font-size="12" font-weight="bold">第0层</text>
+      <text x="35" y="60" fill="#577590" font-size="10">0 跳可达</text>
+
+      <rect x="60" y="30" width="80" height="36" rx="6" fill="rgba(87,117,144,0.15)" stroke="#577590" stroke-width="2"/>
+      <text x="100" y="53" text-anchor="middle" fill="#8dabce" font-size="15" font-weight="bold">2</text>
+      <text x="100" y="80" text-anchor="middle" fill="#6c6c8c" font-size="10">i=0</text>
+
+      <!-- arrow -->
+      <path d="M 150 55 Q 200 30 260 55" stroke="#f9c74f" stroke-width="2" fill="none" stroke-dasharray="4,3" marker-end="url(#ar3)"/>
+
+      <!-- Layer 1 -->
+      <rect x="20" y="95" width="680" height="50" rx="8" fill="rgba(249,199,79,0.06)" stroke="#f9c74f" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="35" y="120" fill="#f9c74f" font-size="12" font-weight="bold">第1层</text>
+      <text x="35" y="135" fill="#f9c74f" font-size="10">1 跳可达</text>
+
+      <rect x="200" y="105" width="80" height="36" rx="6" fill="rgba(249,199,79,0.15)" stroke="#f9c74f" stroke-width="2"/>
+      <text x="240" y="128" text-anchor="middle" fill="#f9c74f" font-size="15" font-weight="bold">3</text>
+      <text x="240" y="155" text-anchor="middle" fill="#6c6c8c" font-size="10">i=1</text>
+
+      <rect x="300" y="105" width="80" height="36" rx="6" fill="rgba(249,199,79,0.15)" stroke="#f9c74f" stroke-width="2"/>
+      <text x="340" y="128" text-anchor="middle" fill="#f9c74f" font-size="15" font-weight="bold">1</text>
+      <text x="340" y="155" text-anchor="middle" fill="#6c6c8c" font-size="10">i=2</text>
+
+      <!-- arrow -->
+      <path d="M 390 130 Q 440 105 500 130" stroke="#43aa8b" stroke-width="2" fill="none" stroke-dasharray="4,3" marker-end="url(#ar3)"/>
+
+      <!-- Layer 2 -->
+      <rect x="20" y="170" width="680" height="50" rx="8" fill="rgba(67,170,139,0.06)" stroke="#43aa8b" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="35" y="195" fill="#43aa8b" font-size="12" font-weight="bold">第2层</text>
+      <text x="35" y="210" fill="#43aa8b" font-size="10">2 跳可达</text>
+
+      <rect x="440" y="180" width="80" height="36" rx="6" fill="rgba(67,170,139,0.12)" stroke="#43aa8b" stroke-width="2"/>
+      <text x="480" y="203" text-anchor="middle" fill="#43aa8b" font-size="15" font-weight="bold">1</text>
+      <text x="480" y="230" text-anchor="middle" fill="#6c6c8c" font-size="10">i=3</text>
+
+      <rect x="540" y="180" width="80" height="36" rx="6" fill="rgba(67,170,139,0.2)" stroke="#43aa8b" stroke-width="2.5"/>
+      <text x="580" y="203" text-anchor="middle" fill="#43aa8b" font-size="15" font-weight="bold">4</text>
+      <text x="580" y="230" text-anchor="middle" fill="#43aa8b" font-size="10">i=4 ✅</text>
+
+      <!-- Explanation -->
+      <text x="360" y="262" text-anchor="middle" fill="#6c6c8c" font-size="12">cur_end 就是每层的右边界，走到边界就「换层」（ans++）</text>
+    </svg>
+    <div class="svg-caption">BFS 视角：每层是一段连续区间，ans = 层数 = 跳跃次数</div>
+  </div>
+
+  <p>代码里的 <code>cur_end</code> 就是当前层的右边界，<code>next_end</code> 就是下一层的右边界。走到 <code>cur_end</code> 意味着当前层走完了，必须进入下一层。</p>
+</div>
+
+<!-- ===== CODE ===== -->
+<div class="card">
+  <h2>完整代码 + 逐行注释</h2>
+  <div class="code-block">
+<pre><span class="kw">class</span> <span class="fn">Solution</span>:
+    <span class="kw">def</span> <span class="fn">jump</span>(self, nums: List[<span class="fn">int</span>]) -> <span class="fn">int</span>:
+        ans = <span class="num">0</span>
+        cur_end = <span class="num">0</span>   <span class="cmt"># 当前这一跳能覆盖的最远右边界</span>
+        next_end = <span class="num">0</span>  <span class="cmt"># 扫描过程中，下一跳能覆盖的最远右边界</span>
+
+        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(nums) - <span class="num">1</span>):  <span class="cmt"># 不需要从最后一个位置跳</span>
+            <span class="cmt"># 扫到 i 时，从 i 出发能到 i + nums[i]</span>
+            <span class="cmt"># 记录下一跳的最远点（取所有已扫位置的 max）</span>
+            next_end = <span class="fn">max</span>(next_end, i + nums[i])
+
+            <span class="kw">if</span> i == cur_end:  <span class="cmt"># 走到当前层的右边界，必须跳了</span>
+                cur_end = next_end  <span class="cmt"># 跳到下一层的最远点</span>
+                ans += <span class="num">1</span>           <span class="cmt"># 跳跃次数 +1</span>
+
+        <span class="kw">return</span> ans</pre>
+  </div>
+</div>
+
+<!-- ===== KEY POINTS ===== -->
+<div class="card">
+  <h2>关键细节</h2>
+  <ul class="key-points">
+    <li><strong>为什么遍历到 n-2 而不是 n-1</strong>：最后一个位置是终点，不需要从终点再跳。如果遍历到 n-1，当 cur_end 恰好等于 n-1 时会多算一次。</li>
+    <li><strong>为什么不需要记录具体路径</strong>：题目只要最小次数，不需要知道从哪跳到哪。贪心只维护边界，O(n) 搞定。</li>
+    <li><strong>cur_end 和 next_end 的关系</strong>：cur_end 是「当前层的右边界」（已知），next_end 是「下一层的右边界」（边走边算）。走到 cur_end 时，next_end 已经是下一层的最远点了。</li>
+    <li><strong>和 55 题（能否到达）的区别</strong>：55 题只要 True/False，维护一个 mx 就行；45 题要最小次数，需要知道「第几跳能到哪」，所以用两层边界。</li>
+    <li><strong>题目保证能到达</strong>：所以不用检查 i > mx 的情况，代码更简洁。如果可能到不了，需要在 i == cur_end 且 next_end == cur_end 时提前返回 -1。</li>
+  </ul>
+</div>
+
+<!-- ===== COMPLEXITY ===== -->
+<div class="card">
+  <h2>复杂度分析</h2>
+  <div class="complexity">
+    <div class="box">
+      <div class="label">时间复杂度</div>
+      <div class="value">O(n)</div>
+    </div>
+    <div class="box">
+      <div class="label">空间复杂度</div>
+      <div class="value">O(1)</div>
+    </div>
+  </div>
+  <p style="text-align:center; margin-top:12px; color:var(--muted); font-size:0.88rem;">
+    只遍历一次数组，三个变量。比 BFS 用队列的 O(n²) 和 DP 的 O(n²) 都更优。
+  </p>
+</div>
+
+<!-- ===== SUMMARY ===== -->
+<div class="summary">
+  <p>BFS 分层 + 贪心：走完当前层就跳一次，每跳覆盖最远，O(n) 一次遍历搞定。</p>
+</div>
+
+</div>
+</body>
+</html>

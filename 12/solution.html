@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12. 整数转罗马数字 — 查表法题解</title>
+<style>
+  :root {
+    --bg: #1e1e2e;
+    --card: #282840;
+    --text: #e0e0f0;
+    --muted: #6c6c8c;
+    --accent: #f9c74f;
+    --green: #43aa8b;
+    --blue: #4d9de0;
+    --code-bg: #1a1a2e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.75;
+    padding: 32px 16px;
+  }
+  .container { max-width: 820px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 28px; }
+  header h1 { font-size: 26px; margin-bottom: 8px; }
+  header h1 .num { color: var(--accent); }
+  .tags { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .tag {
+    font-size: 12px; padding: 2px 10px; border-radius: 10px;
+    background: var(--card); color: var(--muted);
+  }
+  .tag.medium { background: #b8860b; color: #fff; }
+  .tag.method { background: #3a3a5c; color: var(--accent); }
+  .card {
+    background: var(--card); border-radius: 12px;
+    padding: 22px 24px; margin-bottom: 22px;
+  }
+  .card h2 {
+    font-size: 18px; color: var(--accent);
+    margin-bottom: 14px; padding-bottom: 8px;
+    border-bottom: 1px dashed #3d3d5c;
+  }
+  .card h2 .step { color: var(--green); margin-right: 6px; }
+  .card p { margin-bottom: 10px; font-size: 15px; }
+  .card p:last-child { margin-bottom: 0; }
+  code {
+    background: var(--code-bg); padding: 1px 6px; border-radius: 4px;
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 13.5px; color: var(--accent);
+  }
+  .io {
+    background: var(--code-bg); border-radius: 8px;
+    padding: 14px 18px; font-family: Consolas, monospace;
+    font-size: 14px; margin: 10px 0;
+    border-left: 3px solid var(--green);
+  }
+  .io b { color: var(--green); }
+  .formula-box {
+    border: 2px dashed var(--accent); border-radius: 10px;
+    padding: 16px 20px; text-align: center; margin: 16px 0;
+    background: rgba(249, 199, 79, 0.06);
+  }
+  .formula-box .f {
+    font-family: Consolas, monospace; font-size: 16px;
+    color: var(--accent); font-weight: bold;
+  }
+  .formula-box .hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .code-block {
+    background: var(--code-bg); border-radius: 10px;
+    padding: 18px 20px; overflow-x: auto;
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 13.5px; line-height: 1.7; margin: 12px 0;
+  }
+  .kw { color: #c792ea; }
+  .fn { color: #82aaff; }
+  .num { color: #f78c6c; }
+  .cmt { color: #5c6370; font-style: italic; }
+  .op { color: #89ddff; }
+  .str { color: #c3e88d; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 12px 0;
+    font-size: 13.5px;
+  }
+  th, td {
+    border: 1px solid #3d3d5c; padding: 6px 10px; text-align: center;
+  }
+  th { background: #32324e; color: var(--accent); }
+  td.hl { background: rgba(249, 199, 79, 0.12); }
+  td.gn { background: rgba(67, 170, 139, 0.12); }
+  td.mono { font-family: Consolas, monospace; font-size: 14px; color: #c3e88d; }
+  ul.points { padding-left: 20px; }
+  ul.points li { margin-bottom: 8px; font-size: 14.5px; }
+  ul.points li b { color: var(--accent); }
+  .complexity { display: flex; gap: 16px; }
+  .complexity .box {
+    flex: 1; text-align: center; padding: 14px;
+    border-radius: 10px; background: #32324e;
+  }
+  .complexity .box .label { font-size: 12px; color: var(--muted); }
+  .complexity .box .val { font-size: 18px; font-weight: bold; color: var(--green); }
+  .summary {
+    text-align: center; font-size: 16px; font-weight: bold;
+    color: var(--green); padding: 6px 0;
+  }
+  svg { max-width: 100%; height: auto; display: block; margin: 12px auto; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1><span class="num">12.</span> 整数转罗马数字</h1>
+  <div class="tags">
+    <span class="tag medium">中等</span>
+    <span class="tag method">数学</span>
+    <span class="tag method">字符串</span>
+    <span class="tag method">查表</span>
+  </div>
+</header>
+
+<!-- ==================== 题目 ==================== -->
+<div class="card">
+  <h2>题目描述</h2>
+  <p>罗马数字由 7 个符号组成：<code>I=1, V=5, X=10, L=50, C=100, D=500, M=1000</code>。通常大值在前、从左往右相加；但有 6 种<b>减法规则</b>——小值写在大值左边时要做减法：<code>IV=4, IX=9, XL=40, XC=90, CD=400, CM=900</code>。给定 1~3999 的整数，转成罗马数字。</p>
+  <div class="io">
+    输入: num = 1994<br>
+    输出: <b>"MCMXCIV"</b> &nbsp;<span style="color:#6c6c8c">(1000 + 900 + 90 + 4)</span>
+  </div>
+  <p>这题最容易想到"从大到小贪心拼"，但题解给出的是一个更狠的思路——<b>四张小表直接查</b>。</p>
+</div>
+
+<!-- ==================== 核心思路 ==================== -->
+<div class="card">
+  <h2><span class="step">★</span>核心思路：一句话</h2>
+  <p>罗马数字是<b>位值制</b>的——每一位（个/十/百/千）的写法<b>只取决于这一位自己的数字</b>，和其他位毫无关系。而每位数字只有 0~9 十种可能，干脆把全部写法枚举成表，拆位后直接查：</p>
+  <div class="formula-box">
+    <div class="f">答案 = R[3][num÷1000] + R[2][num÷100%10] + R[1][num÷10%10] + R[0][num%10]</div>
+    <div class="hint">千位表 + 百位表 + 十位表 + 个位表，四段查表拼接，一步到位</div>
+  </div>
+  <p>妙处在于：<b>6 条减法规则根本不用写逻辑判断</b>——它们已经被提前"焊死"在表里了（比如十位表第 9 格直接存 <code>"XC"</code>）。</p>
+</div>
+
+<!-- ==================== 步骤 1 ==================== -->
+<div class="card">
+  <h2><span class="step">第 1 步</span>先看清规则：7 个符号 + 6 条减法</h2>
+  <svg viewBox="0 0 800 260">
+    <!-- 7 symbols row -->
+    <text x="400" y="26" fill="#6c6c8c" font-size="13" text-anchor="middle">基本符号（大值在前，从左往右相加）</text>
+    <g>
+      <rect x="70"  y="40" width="80" height="46" rx="6" fill="#32324e" stroke="#577590"/>
+      <rect x="170" y="40" width="80" height="46" rx="6" fill="#32324e" stroke="#577590"/>
+      <rect x="270" y="40" width="80" height="46" rx="6" fill="#32324e" stroke="#577590"/>
+      <rect x="370" y="40" width="80" height="46" rx="6" fill="#32324e" stroke="#577590"/>
+      <rect x="470" y="40" width="80" height="46" rx="6" fill="#32324e" stroke="#577590"/>
+      <rect x="570" y="40" width="80" height="46" rx="6" fill="#32324e" stroke="#577590"/>
+      <rect x="670" y="40" width="80" height="46" rx="6" fill="#32324e" stroke="#577590"/>
+    </g>
+    <g font-size="16" fill="#e0e0f0" text-anchor="middle" font-weight="bold" font-family="Georgia, serif">
+      <text x="110" y="60">I</text><text x="210" y="60">V</text><text x="310" y="60">X</text>
+      <text x="410" y="60">L</text><text x="510" y="60">C</text><text x="610" y="60">D</text><text x="710" y="60">M</text>
+    </g>
+    <g font-size="11" fill="#6c6c8c" text-anchor="middle">
+      <text x="110" y="79">1</text><text x="210" y="79">5</text><text x="310" y="79">10</text>
+      <text x="410" y="79">50</text><text x="510" y="79">100</text><text x="610" y="79">500</text><text x="710" y="79">1000</text>
+    </g>
+    <!-- subtractive rules -->
+    <text x="400" y="126" fill="#6c6c8c" font-size="13" text-anchor="middle">6 条减法规则（小值在大值左边 → 做减法）</text>
+    <g>
+      <rect x="70"  y="142" width="180" height="46" rx="6" fill="rgba(249,199,79,0.10)" stroke="#f9c74f"/>
+      <rect x="310" y="142" width="180" height="46" rx="6" fill="rgba(249,199,79,0.10)" stroke="#f9c74f"/>
+      <rect x="550" y="142" width="180" height="46" rx="6" fill="rgba(249,199,79,0.10)" stroke="#f9c74f"/>
+    </g>
+    <g font-size="14" fill="#f9c74f" text-anchor="middle" font-family="Georgia, serif" font-weight="bold">
+      <text x="160" y="163">IV = 4&nbsp;&nbsp;&nbsp;IX = 9</text>
+      <text x="400" y="163">XL = 40&nbsp;&nbsp;&nbsp;XC = 90</text>
+      <text x="640" y="163">CD = 400&nbsp;&nbsp;&nbsp;CM = 900</text>
+    </g>
+    <g font-size="11" fill="#6c6c8c" text-anchor="middle">
+      <text x="160" y="181">个位的 4 和 9</text>
+      <text x="400" y="181">十位的 4 和 9</text>
+      <text x="640" y="181">百位的 4 和 9</text>
+    </g>
+    <text x="400" y="232" fill="#43aa8b" font-size="13" text-anchor="middle" font-weight="bold">注意规律：只有 4 和 9 需要减法，其余数字都是"大符号重复"</text>
+  </svg>
+  <p>为什么只有 4 和 9 特殊？因为 4 = 5−1、9 = 10−1 是"差一点点"的数，罗马人嫌 <code>IIII</code>、<code>VIIII</code> 太啰嗦，才发明减法写法。<b>0~9 每个数字的罗马写法是固定的</b>——这就是打表的底气。</p>
+</div>
+
+<!-- ==================== 步骤 2 ==================== -->
+<div class="card">
+  <h2><span class="step">第 2 步</span>关键洞察：每一位是独立的</h2>
+  <p>拿 <code>1994</code> 来看，它为什么能写成 <code>M CM XC IV</code>？因为罗马数字就是把<b>十进制的每一位各自翻译</b>，再拼接起来：</p>
+  <svg viewBox="0 0 800 240">
+    <!-- digit boxes -->
+    <g>
+      <rect x="80"  y="30" width="140" height="56" rx="8" fill="#32324e" stroke="#577590"/>
+      <rect x="250" y="30" width="140" height="56" rx="8" fill="#32324e" stroke="#577590"/>
+      <rect x="420" y="30" width="140" height="56" rx="8" fill="#32324e" stroke="#577590"/>
+      <rect x="590" y="30" width="140" height="56" rx="8" fill="#32324e" stroke="#577590"/>
+    </g>
+    <g font-size="24" fill="#e0e0f0" text-anchor="middle" font-weight="bold" font-family="Consolas">
+      <text x="150" y="66">1</text><text x="320" y="66">9</text><text x="490" y="66">9</text><text x="660" y="66">4</text>
+    </g>
+    <g font-size="11" fill="#6c6c8c" text-anchor="middle">
+      <text x="150" y="102">千位</text><text x="320" y="102">百位</text><text x="490" y="102">十位</text><text x="660" y="102">个位</text>
+    </g>
+    <!-- arrows -->
+    <g stroke="#f9c74f" stroke-width="2" marker-end="url(#arr2)">
+      <line x1="150" y1="115" x2="150" y2="150"/>
+      <line x1="320" y1="115" x2="320" y2="150"/>
+      <line x1="490" y1="115" x2="490" y2="150"/>
+      <line x1="660" y1="115" x2="660" y2="150"/>
+    </g>
+    <defs>
+      <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6" fill="none" stroke="#f9c74f" stroke-width="1.5"/>
+      </marker>
+    </defs>
+    <!-- roman boxes -->
+    <g>
+      <rect x="80"  y="155" width="140" height="50" rx="8" fill="rgba(67,170,139,0.15)" stroke="#43aa8b"/>
+      <rect x="250" y="155" width="140" height="50" rx="8" fill="rgba(67,170,139,0.15)" stroke="#43aa8b"/>
+      <rect x="420" y="155" width="140" height="50" rx="8" fill="rgba(67,170,139,0.15)" stroke="#43aa8b"/>
+      <rect x="590" y="155" width="140" height="50" rx="8" fill="rgba(67,170,139,0.15)" stroke="#43aa8b"/>
+    </g>
+    <g font-size="20" fill="#43aa8b" text-anchor="middle" font-weight="bold" font-family="Georgia, serif">
+      <text x="150" y="188">M</text><text x="320" y="188">CM</text><text x="490" y="188">XC</text><text x="660" y="188">IV</text>
+    </g>
+    <text x="410" y="232" fill="#6c6c8c" font-size="13" text-anchor="middle">各自翻译、互不影响 → 拼接成 MCMXCIV</text>
+  </svg>
+  <ul class="points">
+    <li><b>独立性</b>：百位是 9 就写 <code>CM</code>，完全不用管千位是个啥。每一位的翻译是"查自己的表"。</li>
+    <li><b>有限性</b>：每位数字只有 0~9 十种取值，所以每张表只有 10 格（千位例外，只有 1~3，因为最大 3999）。</li>
+    <li>把 <b>0~9 的全部写法提前枚举</b>进表，减法规则也就一并写死在里面了——运行时一行判断都不需要。</li>
+  </ul>
+</div>
+
+<!-- ==================== 步骤 3 ==================== -->
+<div class="card">
+  <h2><span class="step">第 3 步</span>怎么把每一位"抠"出来？</h2>
+  <p>用整数除法和取模。以 <code>num = 1994</code> 为例：</p>
+  <table>
+    <tr><th>位</th><th>表达式</th><th>计算过程</th><th>得到</th><th>查哪张表</th></tr>
+    <tr class="hl"><td>千位</td><td class="mono">num // 1000</td><td class="mono">1994 ÷ 1000 = 1 余 994 → 1</td><td class="mono">1</td><td>R[3][1] → <b>M</b></td></tr>
+    <tr class="hl"><td>百位</td><td class="mono">num // 100 % 10</td><td class="mono">1994÷100=19 → 19%10=9</td><td class="mono">9</td><td>R[2][9] → <b>CM</b></td></tr>
+    <tr class="hl"><td>十位</td><td class="mono">num // 10 % 10</td><td class="mono">1994÷10=199 → 199%10=9</td><td class="mono">9</td><td>R[1][9] → <b>XC</b></td></tr>
+    <tr class="hl"><td>个位</td><td class="mono">num % 10</td><td class="mono">1994%10=4</td><td class="mono">4</td><td>R[0][4] → <b>IV</b></td></tr>
+  </table>
+  <p>套路总结：<b>"先除掉右边更低的位，再对 10 取模丢掉左边更高的位"</b>。个位最特殊，直接 <code>% 10</code>；千位也特殊，直接 <code>// 1000</code>（后面没有更低的位可丢，且题目保证 ≤ 3999，商不会超过 3）。</p>
+</div>
+
+<!-- ==================== 步骤 4 ==================== -->
+<div class="card">
+  <h2><span class="step">第 4 步</span>四张表长什么样？</h2>
+  <p>每张表的下标 = 那一位的数字，内容 = 对应罗马写法。注意第 0 格全是空串——数字 0 在罗马数字里<b>不写任何东西</b>：</p>
+  <table>
+    <tr><th>下标</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr>
+    <tr><td class="mono">R[3] 千位</td><td>—</td><td class="mono">M</td><td class="mono">MM</td><td class="mono">MMM</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td class="mono">R[2] 百位</td><td>""</td><td class="mono">C</td><td class="mono">CC</td><td class="mono">CCC</td><td class="mono" style="color:#f9c74f">CD</td><td class="mono">D</td><td class="mono">DC</td><td class="mono">DCC</td><td class="mono">DCCC</td><td class="mono" style="color:#f9c74f">CM</td></tr>
+    <tr><td class="mono">R[1] 十位</td><td>""</td><td class="mono">X</td><td class="mono">XX</td><td class="mono">XXX</td><td class="mono" style="color:#f9c74f">XL</td><td class="mono">L</td><td class="mono">LX</td><td class="mono">LXX</td><td class="mono">LXXX</td><td class="mono" style="color:#f9c74f">XC</td></tr>
+    <tr><td class="mono">R[0] 个位</td><td>""</td><td class="mono">I</td><td class="mono">II</td><td class="mono">III</td><td class="mono" style="color:#f9c74f">IV</td><td class="mono">V</td><td class="mono">VI</td><td class="mono">VII</td><td class="mono">VIII</td><td class="mono" style="color:#f9c74f">IX</td></tr>
+  </table>
+  <p>黄色标出的 4 格就是 6 条减法规则——它们<b>不是运行时算出来的，而是写表时就焊死的</b>。观察每张表的内部规律（以个位为例）：</p>
+  <ul class="points">
+    <li><b>1~3</b>：I 重复 1~3 次（III）</li>
+    <li><b>5~8</b>：V 开头 + I 重复 0~3 次（V、VI、VII、VIII）</li>
+    <li><b>4、9</b>：减法组合 IV、IX（"差 1 到 5 / 差 1 到 10"）</li>
+  </ul>
+  <p>百位、十位表一模一样的结构，只是符号换成了 C/D 和 X/L。<b>看懂一位，就看懂了全部</b>。</p>
+</div>
+
+<!-- ==================== 代码 ==================== -->
+<div class="card">
+  <h2><span class="step">第 5 步</span>代码逐行讲解</h2>
+<div class="code-block"><pre><span class="cmt"># 四张表：下标 = 这一位的数字，值 = 对应罗马写法</span>
+<span class="cmt"># R[3] 是千位、R[2] 百位、R[1] 十位、R[0] 个位（从高位到低位排）</span>
+R <span class="op">=</span> (
+    (<span class="str">""</span>, <span class="str">"I"</span>, <span class="str">"II"</span>, <span class="str">"III"</span>, <span class="str">"IV"</span>, <span class="str">"V"</span>, <span class="str">"VI"</span>, <span class="str">"VII"</span>, <span class="str">"VIII"</span>, <span class="str">"IX"</span>),   <span class="cmt"># 个位</span>
+    (<span class="str">""</span>, <span class="str">"X"</span>, <span class="str">"XX"</span>, <span class="str">"XXX"</span>, <span class="str">"XL"</span>, <span class="str">"L"</span>, <span class="str">"LX"</span>, <span class="str">"LXX"</span>, <span class="str">"LXXX"</span>, <span class="str">"XC"</span>),   <span class="cmt"># 十位</span>
+    (<span class="str">""</span>, <span class="str">"C"</span>, <span class="str">"CC"</span>, <span class="str">"CCC"</span>, <span class="str">"CD"</span>, <span class="str">"D"</span>, <span class="str">"DC"</span>, <span class="str">"DCC"</span>, <span class="str">"DCCC"</span>, <span class="str">"CM"</span>),   <span class="cmt"># 百位</span>
+    (<span class="str">""</span>, <span class="str">"M"</span>, <span class="str">"MM"</span>, <span class="str">"MMM"</span>),                                            <span class="cmt"># 千位（最多 3）</span>
+)
+<span class="kw">class</span> <span class="fn">Solution</span>:
+    <span class="kw">def</span> <span class="fn">intToRoman</span>(self, num: <span class="fn">int</span>) <span class="op">-&gt;</span> <span class="fn">str</span>:
+        <span class="kw">return</span> R[<span class="num">3</span>][num <span class="op">//</span> <span class="num">1000</span>] <span class="op">+</span>          <span class="cmt"># 千位：直接除以 1000（≤ 3999 所以商 0~3）</span>
+               R[<span class="num">2</span>][num <span class="op">//</span> <span class="num">100</span> <span class="op">%</span> <span class="num">10</span>] <span class="op">+</span>     <span class="cmt"># 百位：先除 100 挪到个位，再 %10 留下它</span>
+               R[<span class="num">1</span>][num <span class="op">//</span> <span class="num">10</span> <span class="op">%</span> <span class="num">10</span>] <span class="op">+</span>      <span class="cmt"># 十位：同理</span>
+               R[<span class="num">0</span>][num <span class="op">%</span> <span class="num">10</span>]              <span class="cmt"># 个位：直接取模</span></pre></div>
+  <p>整个函数没有 if、没有循环——就是<b>4 次下标计算 + 4 次查表 + 3 次拼接</b>。</p>
+</div>
+
+<!-- ==================== 关键细节 ==================== -->
+<div class="card">
+  <h2>容易忽略的细节</h2>
+  <ul class="points">
+    <li><b>为什么千位表只有 4 格</b>：题目限定 num ≤ 3999，M 在罗马数字里不允许写 4 个连续（4000 要用别的记法），所以千位最大就是 MMM。这也解释了整个题目的范围为什么是 1~3999。</li>
+    <li><b>第 0 格存空串 ""</b>：数字 0 不产生字符，比如 1050 的百位是 0，查表得 ""，拼接时自然跳过，不需要任何判断。</li>
+    <li><b>R 的排列是高位在前</b>：R[3] 千位、R[0] 个位，和拼接顺序（从高位到低位）一致，读代码时不容易绕晕。</li>
+    <li><b>元组不是列表</b>：表内容永远不变，用 tuple 更符合"常量"语义，也更快。</li>
+  </ul>
+</div>
+
+<!-- ==================== 延伸 ==================== -->
+<div class="card">
+  <h2><span class="step">◆</span>延伸：贪心法（另一主流解法）</h2>
+  <p>把 13 个"面值"（7 个符号 + 6 个减法组合）从大到小排成一张表，能减就减——像找零钱一样凑出 num：</p>
+<div class="code-block"><pre><span class="kw">class</span> <span class="fn">Solution</span>:
+    <span class="kw">def</span> <span class="fn">intToRoman</span>(self, num: <span class="fn">int</span>) <span class="op">-&gt;</span> <span class="fn">str</span>:
+        vals <span class="op">=</span> [(<span class="num">1000</span>,<span class="str">"M"</span>), (<span class="num">900</span>,<span class="str">"CM"</span>), (<span class="num">500</span>,<span class="str">"D"</span>), (<span class="num">400</span>,<span class="str">"CD"</span>),
+                (<span class="num">100</span>,<span class="str">"C"</span>),  (<span class="num">90</span>,<span class="str">"XC"</span>),  (<span class="num">50</span>,<span class="str">"L"</span>),  (<span class="num">40</span>,<span class="str">"XL"</span>),
+                (<span class="num">10</span>,<span class="str">"X"</span>),   (<span class="num">9</span>,<span class="str">"IX"</span>),   (<span class="num">5</span>,<span class="str">"V"</span>),   (<span class="num">4</span>,<span class="str">"IV"</span>), (<span class="num">1</span>,<span class="str">"I"</span>)]
+        ans <span class="op">=</span> []
+        <span class="kw">for</span> v, s <span class="kw">in</span> vals:              <span class="cmt"># 从大到小逐个面值尝试</span>
+            <span class="kw">while</span> num <span class="op">&gt;=</span> v:            <span class="cmt"># 减得动就一直减（如 3000 减三次 1000）</span>
+                num <span class="op">-=</span> v
+                ans.<span class="fn">append</span>(s)
+        <span class="kw">return</span> <span class="str">""</span>.<span class="fn">join</span>(ans)</pre></div>
+  <p>两种解法对比：</p>
+  <table>
+    <tr><th></th><th>查表法（本题解）</th><th>贪心法</th></tr>
+    <tr><td>思路</td><td>拆位 → 每位查表拼接</td><td>从大面值不断做减法</td></tr>
+    <tr><td>判断逻辑</td><td class="gn">零判断，纯算术</td><td>需要 while 循环</td></tr>
+    <tr><td>表的大小</td><td>4×10 = 37 格</td><td>13 项</td></tr>
+    <tr><td>可扩展性</td><td>仅限 1~3999（题目范围）</td><td>同样仅限此范围</td></tr>
+    <tr><td>直观程度</td><td class="hl">套路工整，一看就懂</td><td>更贴近"人工翻译"的直觉</td></tr>
+  </table>
+  <p>两法结果完全一致，都是 O(1)。查表法胜在<b>结构工整、零分支</b>；贪心法胜在<b>不需要理解位值独立性</b>，机械地"大的先拿"就对。</p>
+</div>
+
+<!-- ==================== 复杂度 ==================== -->
+<div class="card">
+  <h2>复杂度分析</h2>
+  <div class="complexity">
+    <div class="box"><div class="label">时间复杂度</div><div class="val">O(1)</div></div>
+    <div class="box"><div class="label">空间复杂度</div><div class="val">O(1)</div></div>
+  </div>
+  <p style="margin-top:12px;">num 被限定在 1~3999，无论输入什么，都是固定 4 次查表、结果长度最多 15 个字符（3888 = MMMDCCCLXXXVIII），所以是严格的常数级。</p>
+</div>
+
+<!-- ==================== 总结 ==================== -->
+<div class="card">
+  <h2>一句话总结</h2>
+  <p class="summary">罗马数字每一位独立编码、每位只有 10 种写法——把 0~9 全部写法（含减法规则）打成 4 张表，拆位查表拼接，零判断完成转换。</p>
+</div>
+
+</div>
+</body>
+</html>

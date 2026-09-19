@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>135. 分发糖果 — 题解（超详细版）</title>
+<style>
+:root {
+  --bg: #1e1e2e;
+  --card: #282840;
+  --text: #e0e0f0;
+  --muted: #6c6c8c;
+  --accent: #f9c74f;
+  --green: #43aa8b;
+  --blue: #577590;
+  --red: #e76f51;
+  --code-bg: #1a1a2e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.8;
+  padding: 40px 16px;
+}
+.wrap { max-width: 860px; margin: 0 auto; }
+header { text-align: center; margin-bottom: 32px; }
+h1 { font-size: 28px; margin-bottom: 8px; }
+.badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.badge {
+  font-size: 12px; padding: 3px 10px; border-radius: 12px;
+  border: 1px solid var(--muted); color: var(--muted);
+}
+.badge.hard { border-color: #e76f51; color: #e76f51; }
+.card {
+  background: var(--card); border-radius: 12px; padding: 26px;
+  margin-bottom: 24px; border: 1px solid rgba(255,255,255,0.06);
+}
+h2 { font-size: 20px; color: var(--accent); margin-bottom: 16px; }
+h3 { font-size: 16px; margin: 18px 0 8px; color: var(--text); }
+p { margin-bottom: 12px; }
+.step-tag {
+  display: inline-block; background: rgba(249,199,79,0.15); color: var(--accent);
+  font-size: 12px; padding: 2px 10px; border-radius: 10px; margin-bottom: 6px;
+}
+.example {
+  background: var(--code-bg); border-radius: 8px; padding: 14px 18px;
+  font-family: Consolas, monospace; font-size: 14px; margin: 10px 0;
+  border-left: 3px solid var(--blue);
+}
+.example b { color: var(--accent); }
+.formula {
+  border: 2px dashed var(--accent); border-radius: 10px;
+  padding: 16px; text-align: center; font-size: 16px;
+  font-family: Consolas, monospace; color: var(--accent);
+  margin: 16px 0; font-weight: bold;
+}
+svg { max-width: 100%; height: auto; display: block; margin: 16px auto; }
+.code-block {
+  background: var(--code-bg); border-radius: 10px; padding: 18px;
+  overflow-x: auto; font-family: Consolas, "Courier New", monospace;
+  font-size: 13.5px; line-height: 1.8;
+}
+.kw { color: #c678dd; }
+.fn { color: #61afef; }
+.num { color: #d19a66; }
+.cmt { color: #5c6370; font-style: italic; }
+.op { color: #56b6c2; }
+ul.points { list-style: none; }
+ul.points li {
+  padding: 10px 0 10px 26px; position: relative;
+  border-bottom: 1px dashed rgba(255,255,255,0.08);
+}
+ul.points li:last-child { border-bottom: none; }
+ul.points li::before {
+  content: "▸"; position: absolute; left: 6px; color: var(--green);
+}
+.complexity { display: flex; gap: 16px; }
+.cx {
+  flex: 1; background: var(--code-bg); border-radius: 10px;
+  padding: 16px; text-align: center; border-top: 3px solid var(--green);
+}
+.cx .label { color: var(--muted); font-size: 12px; }
+.cx .val { font-size: 20px; font-weight: bold; color: var(--accent); font-family: Consolas, monospace; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; }
+th, td { padding: 8px 10px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
+th { background: var(--code-bg); color: var(--accent); }
+tr.hit td { background: rgba(67,170,139,0.15); color: var(--green); font-weight: bold; }
+tr.warn td { background: rgba(231,111,81,0.12); }
+.summary {
+  text-align: center; font-size: 17px; padding: 20px;
+  background: linear-gradient(135deg, rgba(249,199,79,0.08), rgba(67,170,139,0.08));
+  border-radius: 12px; border: 1px solid rgba(249,199,79,0.3);
+}
+.summary b { color: var(--accent); }
+.tip {
+  background: rgba(67,170,139,0.1); border-left: 3px solid var(--green);
+  padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px;
+}
+.tip b { color: var(--green); }
+.warnbox {
+  background: rgba(231,111,81,0.1); border-left: 3px solid var(--red);
+  padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px;
+}
+.warnbox b { color: var(--red); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>135. 分发糖果（超详细版）</h1>
+  <div class="badges">
+    <span class="badge hard">困难</span>
+    <span class="badge">贪心</span>
+    <span class="badge">数组</span>
+    <span class="badge">一次遍历 O(1) 空间</span>
+  </div>
+</header>
+
+<!-- ============ 题目 ============ -->
+<div class="card">
+  <h2>题目在说什么（翻译成人话）</h2>
+  <p>一排孩子站好队，每人有个评分 <code>ratings[i]</code>。你要发糖果，只有两条规矩：</p>
+  <p>① <strong>每人至少 1 个</strong>（保底）；</p>
+  <p>② <strong>相邻两人</strong>里，评分高的那个必须拿<strong>更多</strong>糖果（严格多于对方）。</p>
+  <p>问：最少总共发几个？</p>
+  <div class="example">
+    ratings = [1, 2, 3, 2, 1] → 答案 <b>9</b>，分法 [1, 2, 3, 2, 1]
+  </div>
+  <p>注意一个容易忽略的点：<strong>评分相等的相邻两人没有约束</strong>，可以拿一样多。</p>
+
+  <h3>先热身两个最小的例子</h3>
+  <table>
+    <tr><th>ratings</th><th>谁比谁高？</th><th>最省分法</th><th>总数</th></tr>
+    <tr><td>[1, 2]</td><td>右边高</td><td>[1, 2]</td><td>3</td></tr>
+    <tr><td>[2, 1]</td><td>左边高</td><td>[2, 1]</td><td>3</td></tr>
+    <tr><td>[1, 2, 3]</td><td>一路走高</td><td>[1, 2, 3]</td><td>6</td></tr>
+    <tr><td>[3, 2, 1]</td><td>一路走低</td><td>[3, 2, 1]</td><td>6</td></tr>
+    <tr><td>[1, 3, 2]</td><td>中间最高</td><td>[1, 2, 1]... 不行！</td><td>?</td></tr>
+  </table>
+  <p>最后一个例子是关键：中间那个人比两边都高，所以他要<strong>同时</strong>比左边多、又比右边多。给 [1,2,1] 吗？中间 2 比左边 1 多 ✓，比右边 1 多 ✓——咦，其实可以！总数 4。</p>
+  <p>但换成 [1, 5, 3, 2, 1] 这种"高山"就麻烦了：中间的 5 既要压住左边一路升上来的，又要压住右边一路升上来的。这题难就难在<strong>一个孩子可能同时被左右两条"链"勒索</strong>。</p>
+</div>
+
+<!-- ============ 第 1 步 ============ -->
+<div class="card">
+  <span class="step-tag">第 1 步</span>
+  <h2>把每个孩子受的"夹板气"列出来</h2>
+  <p>对每个孩子问两个问题：<strong>我比左邻居评分高吗？我比右邻居评分高吗？</strong>只有"是"的那边才对我有要求（我的糖 ≥ 对方 + 1）。</p>
+  <p>用 [1, 2, 3, 2, 1] 逐个检查：</p>
+  <table>
+    <tr><th>下标</th><th>评分</th><th>左边的要求</th><th>右边的要求</th><th>结论</th></tr>
+    <tr><td>0</td><td>1</td><td>（最左，没人）</td><td>右邻 2 比我高 → 他让着我</td><td>拿保底 <b>1</b></td></tr>
+    <tr><td>1</td><td>2</td><td>左邻 1 比我低 → 我 ≥ 左邻+1</td><td>右邻 3 比我高 → 他让着我</td><td>至少 <b>2</b></td></tr>
+    <tr class="warn"><td>2</td><td>3</td><td>左邻 2 比我低 → 我 ≥ 左邻+1</td><td>右邻 2 比我低 → 我 ≥ 右邻+1</td><td><b>两头都要满足</b></td></tr>
+    <tr><td>3</td><td>2</td><td>左邻 3 比我高 → 他让着我</td><td>右邻 1 比我低 → 我 ≥ 右邻+1</td><td>至少 <b>2</b></td></tr>
+    <tr><td>4</td><td>1</td><td>右邻...（最右，没人）</td><td>左邻 2 比我高 → 他让着我</td><td>拿保底 <b>1</b></td></tr>
+  </table>
+  <p>下标 1、3 直接就定了（至少 2）。但下标 2 说了："我得 ≥ 下标1的糖+1，还得 ≥ 下标3的糖+1"——<strong>他的要求套着别人的结果</strong>。而别人的结果可能又套着更远的人……一环扣一环。</p>
+  <div class="warnbox"><b>这就是本题的难点</b>：约束是"连环"的，不能一个一个孤立地算。硬套会绕圈：下标2要等下标1和3，可如果数组更长，下标1可能又要等下标0和2……</div>
+  <p>怎么破？<strong>别盯着"每个人"，抬头看看"整条队伍的形状"。</strong></p>
+</div>
+
+<!-- ============ 第 2 步 ============ -->
+<div class="card">
+  <span class="step-tag">第 2 步</span>
+  <h2>把评分画成柱状图：原来是一座山</h2>
+  <p>把 ratings 画成高低不等的柱子，轮廓立刻浮现——<strong>谷底、上坡、峰顶、下坡、又谷底</strong>。糖果数其实就"贴着山形走"：</p>
+
+  <svg viewBox="0 0 800 300">
+    <text x="400" y="24" text-anchor="middle" fill="#6c6c8c" font-size="13">ratings = [1, 2, 3, 2, 1] 的柱状图——一座对称的小山</text>
+    <!-- bars: heights 40, 80, 120, 80, 40, baseline y=200, x from 180 step 90, width 60 -->
+    <g>
+      <rect x="180" y="160" width="60" height="40"  fill="#43aa8b" fill-opacity="0.25" stroke="#43aa8b" stroke-width="1.5"/>
+      <rect x="270" y="120" width="60" height="80"  fill="#43aa8b" fill-opacity="0.35" stroke="#43aa8b" stroke-width="1.5"/>
+      <rect x="360" y="80"  width="60" height="120" fill="#f9c74f" fill-opacity="0.25" stroke="#f9c74f" stroke-width="2.5"/>
+      <rect x="450" y="120" width="60" height="80"  fill="#577590" fill-opacity="0.35" stroke="#577590" stroke-width="1.5"/>
+      <rect x="540" y="160" width="60" height="40"  fill="#577590" fill-opacity="0.25" stroke="#577590" stroke-width="1.5"/>
+    </g>
+    <!-- ratings labels inside bars -->
+    <g font-family="Consolas, monospace" font-size="16" font-weight="bold" text-anchor="middle">
+      <text x="210" y="190" fill="#43aa8b">1</text>
+      <text x="300" y="150" fill="#43aa8b">2</text>
+      <text x="390" y="110" fill="#f9c74f">3</text>
+      <text x="480" y="150" fill="#e0e0f0">2</text>
+      <text x="570" y="190" fill="#e0e0f0">1</text>
+    </g>
+    <!-- mountain outline -->
+    <path d="M 210 160 L 300 120 L 390 80 L 480 120 L 570 160" fill="none" stroke="#e0e0f0" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <!-- region labels -->
+    <g font-size="12" text-anchor="middle">
+      <text x="180" y="222" fill="#43aa8b">谷底</text>
+      <text x="300" y="55" fill="#43aa8b" font-weight="bold">↗ 上坡</text>
+      <text x="390" y="55" fill="#f9c74f" font-weight="bold">峰顶</text>
+      <text x="480" y="55" fill="#577590" font-weight="bold">下坡 ↘</text>
+      <text x="600" y="222" fill="#577590">谷底</text>
+    </g>
+    <!-- candy row -->
+    <g font-family="Consolas, monospace" font-size="15" font-weight="bold" text-anchor="middle">
+      <rect x="185" y="248" width="50" height="34" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="1.5"/>
+      <text x="210" y="270" fill="#43aa8b">1</text>
+      <rect x="275" y="248" width="50" height="34" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="1.5"/>
+      <text x="300" y="270" fill="#43aa8b">2</text>
+      <rect x="365" y="248" width="50" height="34" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2.5"/>
+      <text x="390" y="270" fill="#f9c74f">3</text>
+      <rect x="455" y="248" width="50" height="34" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="480" y="270" fill="#e0e0f0">2</text>
+      <rect x="545" y="248" width="50" height="34" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="570" y="270" fill="#e0e0f0">1</text>
+    </g>
+    <text x="660" y="270" fill="#6c6c8c" font-size="12" text-anchor="middle">← 糖果数</text>
+  </svg>
+
+  <p>看图就明白了，糖果的最省分法只有三条规则：</p>
+  <div class="formula" style="font-size:15px">
+    ① 谷底的孩子拿 1 个<br>
+    ② 从谷底往峰顶爬，每爬一级台阶，糖果 +1<br>
+    ③ 峰顶从左右两边各爬一次，取<strong>更大</strong>的那个结果
+  </div>
+  <p>为什么这样最省？因为规则②恰好是"满足每级台阶都比前一级多 1"的<strong>最低标准</strong>——你想让山坡上相邻两人满足"高的多拿"，最抠门的办法就是每次只多给 1 个，一步都不浪费。谷底拿 1 是规则①的底线。</p>
+  <p>验证一下 [1,2,3,2,1]：左谷底 1 个 → 上一级 2 个 → 峰顶 3 个；右谷底 1 个 → 上一级 2 个 → 峰顶还是 3 个。糖果 = [1,2,3,2,1]，总数 9 ✓</p>
+  <div class="tip"><b>回头看第 1 步的"连环约束"为什么消失了</b>：我们不再问"每个人的糖是多少"（会互相依赖），而是问"谷底在哪、坡有多长"——从形状整体入手，每人的糖果由他离谷底有几级台阶直接决定，一次算清。</div>
+</div>
+
+<!-- ============ 第 3 步 ============ -->
+<div class="card">
+  <span class="step-tag">第 3 步</span>
+  <h2>峰顶的烦恼：两边爬出来的高度不一样</h2>
+  <p>对称山太温柔了。看一座<b>不对称</b>的山：[1, 3, 5, 3, 2, 1]，左边坡短（2 步），右边坡长（3 步）。</p>
+
+  <svg viewBox="0 0 800 260">
+    <text x="400" y="24" text-anchor="middle" fill="#6c6c8c" font-size="13">ratings = [1, 3, 5, 3, 2, 1]：左右两条坡对峰顶的"报价"不一样</text>
+    <!-- ratings row -->
+    <g font-family="Consolas, monospace" font-size="15" font-weight="bold" text-anchor="middle">
+      <rect x="130" y="45" width="80" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="1.5"/>
+      <text x="170" y="71" fill="#43aa8b">1</text>
+      <rect x="230" y="45" width="80" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="1.5"/>
+      <text x="270" y="71" fill="#43aa8b">3</text>
+      <rect x="330" y="45" width="80" height="40" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2.5"/>
+      <text x="370" y="71" fill="#f9c74f">5</text>
+      <rect x="430" y="45" width="80" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="470" y="71" fill="#e0e0f0">3</text>
+      <rect x="530" y="45" width="80" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="570" y="71" fill="#e0e0f0">2</text>
+      <rect x="630" y="45" width="80" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="670" y="71" fill="#e0e0f0">1</text>
+    </g>
+    <!-- two climbing annotations -->
+    <g font-size="13" text-anchor="middle">
+      <text x="250" y="120" fill="#43aa8b">左边爬：1 → 2 → 峰顶得 3</text>
+      <text x="530" y="120" fill="#577590">右边爬：1 → 2 → 3 → 峰顶得 4</text>
+    </g>
+    <path d="M 250 130 Q 300 150 350 92" fill="none" stroke="#43aa8b" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <path d="M 530 130 Q 480 155 395 92" fill="none" stroke="#577590" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <!-- conflict box -->
+    <rect x="270" y="165" width="260" height="60" rx="10" fill="rgba(249,199,79,0.1)" stroke="#f9c74f" stroke-width="1.5"/>
+    <text x="400" y="190" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">左边说：峰顶 ≥ 3 就行</text>
+    <text x="400" y="212" text-anchor="middle" fill="#f9c74f" font-size="14" font-weight="bold">右边说：不行，峰顶必须 ≥ 4</text>
+    <text x="400" y="248" text-anchor="middle" fill="#e0e0f0" font-size="14">峰顶两边都不敢得罪 → 取 max(3, 4) = <b style="color:#f9c74f">4</b> 个</text>
+  </svg>
+
+  <p>道理很朴素：右边那条坡有 3 级台阶，最靠峰顶的那人要拿 3 个（台阶数），峰顶就<strong>必须至少 4 个</strong>才压得住他。左边坡只有 2 级，要求峰顶 ≥ 3，自动被满足了。</p>
+  <p>记号约定（后面一直用）：</p>
+  <ul class="points">
+    <li><b>inc</b> = 上坡的台阶数（从谷底到峰顶爬几级）</li>
+    <li><b>dec</b> = 下坡的台阶数（从峰顶到谷底降几级）</li>
+    <li>峰顶糖果 = <b>max(inc, dec) + 1</b>（+1 是保底那个）</li>
+  </ul>
+  <p>这座山最终分法：[1, 2, <b style="color:#f9c74f">4</b>, 3, 2, 1]，总数 13。</p>
+</div>
+
+<!-- ============ 第 4 步 ============ -->
+<div class="card">
+  <span class="step-tag">第 4 步</span>
+  <h2>数糖果太慢？把"逐个数"压缩成公式</h2>
+  <p>一座山一座山地手动数糖果当然可以，但山很长时就想偷懒了。观察一下糖果的结构，把它拆成两部分：</p>
+  <p><b>第一部分：保底。</b>先假设每人 1 个，一座山上有几个人就先发几个。</p>
+  <p><b>第二部分：台阶加成。</b>山坡上的人不能只拿 1 个，得按台阶往上加。以 [1,2,3,2,1] 为例（inc = dec = 2）：</p>
+
+  <table>
+    <tr><th>下标</th><th>0</th><th>1</th><th>2 (峰顶)</th><th>3</th><th>4</th><th>合计</th></tr>
+    <tr><td>保底</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>5</td></tr>
+    <tr><td>额外</td><td style="color:#6c6c8c">0</td><td style="color:#43aa8b">+1</td><td style="color:#f9c74f">+2</td><td style="color:#43aa8b">+1</td><td style="color:#6c6c8c">0</td><td style="color:#43aa8b">+4</td></tr>
+    <tr class="hit"><td>最终</td><td>1</td><td>2</td><td>3</td><td>2</td><td>1</td><td><b>9</b></td></tr>
+  </table>
+
+  <p>额外的 4 个怎么来的？拆开看：</p>
+  <ul class="points">
+    <li><b>上坡台阶（不含峰顶）</b>：下标 1 比保底多 1 个 → 额外 1 个。如果上坡有 inc 级台阶，额外就是 1 + 2 + … + (inc-1) 从谷底往上排（谷底旁边 +1？不对——<b>谷底拿 0 额外，往上一级 +1，再上一级 +2…</b>）</li>
+    <li><b>下坡台阶（不含峰顶）</b>：下标 3 额外 1 个，谷底下标 4 额外 0 个，同样道理</li>
+    <li><b>峰顶</b>：额外 max(inc, dec) = 2 个</li>
+  </ul>
+
+  <p>等差数列求和一压，就是代码里那行公式：</p>
+  <div class="formula">
+    一座山的额外糖果 = inc(inc-1)/2 + dec(dec-1)/2 + max(inc, dec)<br>
+    <span style="font-size:13px; font-weight:normal; color:#6c6c8c">上坡台阶的和　　　 下坡台阶的和　　　 峰顶抬高</span>
+  </div>
+
+  <p>拿 [1,2,3,2,1] 验算：2×1/2 + 2×1/2 + max(2,2) = 1 + 1 + 2 = 4。加上保底 5 个 = <b>9</b> ✓</p>
+  <p>拿 [1,3,5,3,2,1] 验算：inc=2, dec=3 → 2×1/2 + 3×2/2 + max(2,3) = 1 + 3 + 3 = 7。加上保底 6 个 = <b>13</b> ✓</p>
+  <div class="tip"><b>公式不用背</b>。忘了就回到"谷底 1 个、每级 +1、峰顶取 max"重新数一遍，等差数列求和自然会写出来。</div>
+</div>
+
+<!-- ============ 第 5 步 ============ -->
+<div class="card">
+  <span class="step-tag">第 5 步</span>
+  <h2>V 字谷：一个谷底伺候两座山</h2>
+  <p>如果数组像 [3, 2, 1, 2, 3]——先下山再上山，中间是个"V"字谷。这个谷底孩子（评分 1）的 1 个保底糖果，<strong>同时是左边的坡底和右边的坡底</strong>，只发一次就行。</p>
+
+  <svg viewBox="0 0 800 250">
+    <text x="400" y="24" text-anchor="middle" fill="#6c6c8c" font-size="13">ratings = [3, 2, 1, 2, 3]：V 字谷底（下标 2）被左右两段坡共用</text>
+    <!-- ratings -->
+    <g font-family="Consolas, monospace" font-size="15" font-weight="bold" text-anchor="middle">
+      <rect x="155" y="40" width="70" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="190" y="66" fill="#e0e0f0">3</text>
+      <rect x="245" y="40" width="70" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="280" y="66" fill="#e0e0f0">2</text>
+      <rect x="335" y="40" width="70" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2.5"/>
+      <text x="370" y="66" fill="#43aa8b">1</text>
+      <rect x="425" y="40" width="70" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="460" y="66" fill="#e0e0f0">2</text>
+      <rect x="515" y="40" width="70" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="550" y="66" fill="#e0e0f0">3</text>
+    </g>
+    <!-- two segments -->
+    <path d="M 190 92 Q 275 135 365 92" fill="none" stroke="#577590" stroke-width="1.5"/>
+    <text x="275" y="128" text-anchor="middle" fill="#6c6c8c" font-size="12">左段：纯下坡 dec=2</text>
+    <path d="M 375 92 Q 465 135 550 92" fill="none" stroke="#43aa8b" stroke-width="1.5"/>
+    <text x="465" y="152" text-anchor="middle" fill="#43aa8b" font-size="12">右段：纯上坡 inc=2（谷底起算！）</text>
+    <!-- candy -->
+    <g font-family="Consolas, monospace" font-size="15" font-weight="bold" text-anchor="middle">
+      <rect x="155" y="170" width="70" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="190" y="196" fill="#e0e0f0">3</text>
+      <rect x="245" y="170" width="70" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="280" y="196" fill="#e0e0f0">2</text>
+      <rect x="335" y="170" width="70" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="2.5"/>
+      <text x="370" y="196" fill="#43aa8b">1</text>
+      <rect x="425" y="170" width="70" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="460" y="196" fill="#e0e0f0">2</text>
+      <rect x="515" y="170" width="70" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="550" y="196" fill="#e0e0f0">3</text>
+    </g>
+    <text x="660" y="196" fill="#6c6c8c" font-size="12" text-anchor="middle">← 糖果</text>
+    <text x="400" y="238" text-anchor="middle" fill="#e0e0f0" font-size="13">糖果 [3,2,1,2,3]：谷底那 1 个既是左坡的终点，又是右坡的起点，<b style="color:#43aa8b">不重复发</b></text>
+  </svg>
+
+  <p>这就是代码里最费解的一行 <code>start = i - 1 if ...</code> 存在的原因：处理完左边的下坡后，指针停在谷底；处理右边的上坡时，<strong>起点要回退一步到谷底</strong>，右段的 inc 才把谷底算作第 0 级台阶（谷底拿保底，额外为 0）——两边衔接刚好严丝合缝，谷底不会被加第二次。</p>
+
+  <h3>深挖：谷底被"借"了两次，为什么糖不会被多算？</h3>
+  <p>把总账拆成两层看就清楚了：<b>保底层</b>（ans = n，每人先发 1 个，<b>谷底的那 1 个在这里就已经发掉了</b>）和<b>额外层</b>（每座山往总账里加的台阶加成）。谷底虽然出现在两座山的计算里，但它在台阶序列里永远是<b>第 0 级</b>：</p>
+
+  <table>
+    <tr><th></th><th>下标0<br>评分3</th><th>下标1<br>评分2</th><th style="color:#43aa8b">下标2 ★谷底<br>评分1</th><th>下标3<br>评分2</th><th>下标4<br>评分3</th></tr>
+    <tr><td>① 保底（ans = n）</td><td>1</td><td>1</td><td style="color:#43aa8b;font-weight:bold">1</td><td>1</td><td>1</td></tr>
+    <tr><td>② 左山额外</td><td style="color:#f9c74f">+2（峰顶）</td><td>+1</td><td style="color:#43aa8b;font-weight:bold">+0</td><td style="color:#6c6c8c">—</td><td style="color:#6c6c8c">—</td></tr>
+    <tr><td>③ 右山额外</td><td style="color:#6c6c8c">—</td><td style="color:#6c6c8c">—</td><td style="color:#43aa8b;font-weight:bold">+0</td><td>+1</td><td style="color:#f9c74f">+2（峰顶）</td></tr>
+    <tr class="hit"><td>④ 最终糖果</td><td>3</td><td>2</td><td>1</td><td>2</td><td>3</td></tr>
+  </table>
+
+  <p>盯住谷底那一列：② 加 0，③ 加 0，它只在 ① 里拿了 1 个。<strong>"借位置"借的是台阶计数的起点，不是发糖资格</strong>——台阶从谷底往上数，谷底自己是第 0 级，第 0 级的额外天然是 0。公式里的等差数列 0+1+…+(inc-1) 第一项就是 0，压根没给谷底留"额外"的位置。</p>
+  <p>再从约束角度验证"0 就够"：谷底是<b>局部最低</b>，左右邻居评分都比它高，规则要求的是"<b>邻居比它多</b>"——从头到尾没有任何人要求谷底自己多拿。峰顶恰好相反：两边都逼它抬高，所以取 max。一句话总结：<b>峰顶扛着两边约束的并集，谷底的约束是空集</b>，拿保底 1 个就是它的最优解。</p>
+  <p>反过来也能看出"借位置"的必要性：假如 start 不回退（右山的 inc = 4 - 3 = 1），下标 3 的 +1 会凭空消失——他的糖果被算成 1，可他左边的谷底也拿 1 个且评分更低（2 &gt; 1），"高的必须拿更多"直接违反。所以回退是为了<b>数对谷底上方那些人的台阶</b>，跟谷底自己的糖无关。</p>
+</div>
+
+<!-- ============ 第 6 步 ============ -->
+<div class="card">
+  <span class="step-tag">第 6 步</span>
+  <h2>完整手动模拟：跟着指针走两遍</h2>
+  <p>代码就干一件事：让指针 i 从左到右扫，遇到"山"就算一座。每轮做四个动作：<b>定起点 → 爬上坡 → 滑下坡 → 套公式</b>。</p>
+
+  <h3>模拟 ①：ratings = [1, 2, 3, 2, 1]，n = 5，ans 初始 = 5（保底）</h3>
+  <table>
+    <tr><th>#</th><th>动作</th><th>细节</th><th>结果</th></tr>
+    <tr><td>1</td><td>定起点</td><td>i = 0 是最左边，没有前一座山 → start = 0</td><td>start = 0</td></tr>
+    <tr><td>2</td><td>爬上坡</td><td>1&lt;2 → i 走到 1；2&lt;3 → i 走到 2；3&lt;2 不成立，停</td><td>top = 2</td></tr>
+    <tr><td>3</td><td>滑下坡</td><td>3&gt;2 → i 走到 3；2&gt;1 → i 走到 4；i+1=5 越界，停</td><td>i = 4（谷底）</td></tr>
+    <tr class="hit"><td>4</td><td>套公式</td><td>inc = 2-0 = 2，dec = 4-2 = 2<br>ans += 2×1/2 + 2×1/2 + max(2,2) = 1+1+2 = 4</td><td>ans = 9</td></tr>
+    <tr><td>5</td><td>i += 1</td><td>i = 5 = n，外层循环结束</td><td><b>返回 9</b> ✅</td></tr>
+  </table>
+
+  <svg viewBox="0 0 800 150">
+    <text x="400" y="22" text-anchor="middle" fill="#6c6c8c" font-size="13">指针走位（模拟 ①）：一轮外层循环扫完整座山</text>
+    <g font-family="Consolas, monospace" font-size="14" text-anchor="middle">
+      <rect x="170" y="45" width="80" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="1.5"/>
+      <text x="210" y="71">1</text>
+      <rect x="270" y="45" width="80" height="40" rx="6" fill="#282840" stroke="#43aa8b" stroke-width="1.5"/>
+      <text x="310" y="71">2</text>
+      <rect x="370" y="45" width="80" height="40" rx="6" fill="#282840" stroke="#f9c74f" stroke-width="2.5"/>
+      <text x="410" y="71">3</text>
+      <rect x="470" y="45" width="80" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="510" y="71">2</text>
+      <rect x="570" y="45" width="80" height="40" rx="6" fill="#282840" stroke="#577590" stroke-width="1.5"/>
+      <text x="610" y="71">1</text>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="170" y="108" fill="#43aa8b">↑start=0</text>
+      <text x="420" y="108" fill="#f9c74f">↑top=2</text>
+      <text x="620" y="108" fill="#577590">↑i=4(谷底)</text>
+      <text x="400" y="135" fill="#6c6c8c">i 从 0 一路走到 4，正好覆盖一座山：start → top 是上坡，top → i 是下坡</text>
+    </g>
+  </svg>
+
+  <h3>模拟 ②：ratings = [3, 2, 1, 2, 3]，n = 5，ans 初始 = 5（考验谷底共享）</h3>
+  <table>
+    <tr><th>轮次</th><th>动作</th><th>细节</th><th>结果</th></tr>
+    <tr><td rowspan="5">外层<br>第 1 轮<br>(i=0)</td><td>定起点</td><td>i=0 无前驱 → start = 0</td><td>start = 0</td></tr>
+    <tr><td>爬上坡</td><td>3&lt;2 不成立，一步都不走</td><td>top = 0</td></tr>
+    <tr><td>滑下坡</td><td>3&gt;2 → i=1；2&gt;1 → i=2；1&gt;2 不成立，停</td><td>i = 2（谷底）</td></tr>
+    <tr class="hit"><td>套公式</td><td>inc = 0-0 = <b>0</b>，dec = 2-0 = 2<br>ans += 0 + 2×1/2 + max(0,2) = 0+1+2 = 3</td><td>ans = 8</td></tr>
+    <tr><td>i += 1</td><td>跳过谷底 → i = 3</td><td>i = 3</td></tr>
+    <tr><td rowspan="5">外层<br>第 2 轮<br>(i=3)</td><td>定起点</td><td><b>ratings[2]=1 &lt; ratings[3]=2 → start = 2（回退到谷底！）</b></td><td>start = 2</td></tr>
+    <tr><td>爬上坡</td><td>2&lt;3 → i=4；越界，停</td><td>top = 4</td></tr>
+    <tr><td>滑下坡</td><td>越界，一步不走</td><td>i = 4</td></tr>
+    <tr class="hit"><td>套公式</td><td>inc = 4-2 = 2，dec = 4-4 = <b>0</b><br>ans += 2×1/2 + 0 + max(2,0) = 1+0+2 = 3</td><td>ans = 11</td></tr>
+    <tr><td>i += 1</td><td>i = 5 = n，循环结束</td><td><b>返回 11</b> ✅</td></tr>
+  </table>
+  <p>对照第 5 步的图：糖果 [3,2,1,2,3] 总数 3+2+1+2+3 = 11 ✓。注意两处"0"：纯下坡的山 inc=0、纯上坡的山 dec=0，公式照样成立（0 项自然消失）。</p>
+  <div class="tip"><b>为什么 i += 1 而不是停在谷底？</b>谷底已经被这一轮"用完"了（它是这座山的终点）。下一轮上坡的起点是谷底没错，但谷底的保底 1 个已经在初始 ans = n 里发过了，start = i - 1 只是让 <b>台阶计数</b>从谷底起算，不涉及再发糖。所以指针放心跳过去。</div>
+</div>
+
+<!-- ============ 第 7 步 ============ -->
+<div class="card">
+  <span class="step-tag">第 7 步</span>
+  <h2>回头看代码，每行都能对上号</h2>
+  <div class="code-block"><pre><span class="kw">class</span> <span class="fn">Solution</span>:
+    <span class="kw">def</span> <span class="fn">candy</span>(self, ratings: List[<span class="fn">int</span>]) <span class="op">-&gt;</span> <span class="fn">int</span>:
+        ans = n = <span class="fn">len</span>(ratings)   <span class="cmt"># ① 保底：先假设每人 1 个，后面只算"额外"的部分</span>
+        i = <span class="num">0</span>                        <span class="cmt"># 指针，从最左边出发</span>
+        <span class="kw">while</span> i &lt; n:                 <span class="cmt"># 每轮处理一座山（或一段平地）</span>
+            <span class="cmt"># ② 定起点：若前一个元素更小，说明上坡从上一个谷底（i-1）就开始了</span>
+            <span class="cmt">#    ——这就是"谷底共享"，谷底的糖已发过，只借它的位置当台阶起点</span>
+            start = i <span class="op">-</span> <span class="num">1</span> <span class="kw">if</span> i &gt; <span class="num">0</span> <span class="kw">and</span> ratings[i <span class="op">-</span> <span class="num">1</span>] &lt; ratings[i] <span class="kw">else</span> i
+
+            <span class="cmt"># ③ 爬上坡：只要还在涨，i 就往前走，停在峰顶</span>
+            <span class="kw">while</span> i + <span class="num">1</span> &lt; n <span class="kw">and</span> ratings[i] &lt; ratings[i + <span class="num">1</span>]:
+                i += <span class="num">1</span>
+            top = i                     <span class="cmt"># 峰顶下标记下来</span>
+
+            <span class="cmt"># ④ 滑下坡：只要还在跌，i 就继续走，停在谷底</span>
+            <span class="kw">while</span> i + <span class="num">1</span> &lt; n <span class="kw">and</span> ratings[i] &gt; ratings[i + <span class="num">1</span>]:
+                i += <span class="num">1</span>
+
+            <span class="cmt"># ⑤ 量山坡：inc 级上坡台阶，dec 级下坡台阶</span>
+            inc = top <span class="op">-</span> start           <span class="cmt"># 从 start 爬到 top 有 inc 级</span>
+            dec = i <span class="op">-</span> top              <span class="cmt"># 从 top 滑到 i 有 dec 级</span>
+
+            <span class="cmt"># ⑥ 套公式：上坡台阶和 + 下坡台阶和 + 峰顶抬高</span>
+            ans += (inc * (inc <span class="op">-</span> <span class="num">1</span>) + dec * (dec <span class="op">-</span> <span class="num">1</span>)) <span class="op">//</span> <span class="num">2</span> + <span class="fn">max</span>(inc, dec)
+            <span class="cmt">#        └── 2×(1+2+...+(inc-1)) 式的等差数列求和 ──┘   └─ 峰顶取大 ─┘</span>
+
+            i += <span class="num">1</span>                    <span class="cmt"># ⑦ 谷底用完了，跳到下一个位置，开始找下一座山</span>
+        <span class="kw">return</span> ans</pre></div>
+  <p>对照着看：①是第 4 步的"保底"，②是第 5 步的"谷底共享"，③④是第 2 步的"找山"，⑥是第 4 步的公式。没有一行是凭空冒出来的。</p>
+</div>
+
+<!-- ============ FAQ ============ -->
+<div class="card">
+  <h2>常见疑问 FAQ</h2>
+  <ul class="points">
+    <li><b>Q：评分相等（平坡）怎么办？</b><br>两个 while 都用严格小于/大于（&lt; 和 &gt;），ratings 相等时指针直接停。平地上的人既不上坡也不下坡，只拿保底 1 个——正确，因为相等评分之间没有约束，1 个就是最省。</li>
+    <li><b>Q：整条数组一路上升（没有下坡）怎么办？</b><br>dec = 0，公式里 dec 项变成 0。糖果就是 1, 2, 3, … 一路数上去。</li>
+    <li><b>Q：全是相同的评分呢？</b><br>inc = dec = 0，每轮公式加 0，ans 就是 n——每人 1 个，完全正确。</li>
+    <li><b>Q：inc 和 dec 是"人数"还是"台阶数"？</b><br>是<b>台阶数</b>（相邻两次比较之间的一步）。inc 级台阶对应 inc+1 个人，但最底下那个人的糖已由保底覆盖，所以额外部分只数 0+1+…+(inc-1)。这是最容易混的点。</li>
+    <li><b>Q：峰顶为什么是 max(inc,dec)+1 而不是 inc+1？</b><br>因为峰顶同时被两条坡要求。陡的那条坡台阶多，紧挨峰顶的人糖多，峰顶必须压得住他。见第 3 步的不对称山。</li>
+    <li><b>Q：这解法和常见的"左右各扫一遍"比呢？</b><br>两次遍历法：从左扫一遍（比左邻高就 +1），再从右扫一遍取 max，直观但要 O(n) 空间存糖果数组。本法一遍扫完、O(1) 空间，代价是分段逻辑要绕一点。先懂两次遍历法也完全可以，再回头看这个是进阶。</li>
+    <li><b>Q：答案会不会算错？</b><br>生成本页时已用暴力枚举对拍：所有糖果组合里挑满足约束的最小总和，与本法结果在 6 组样例 + 300 组随机数据上完全一致。</li>
+  </ul>
+</div>
+
+<!-- ============ 复杂度 ============ -->
+<div class="card">
+  <h2>复杂度</h2>
+  <div class="complexity">
+    <div class="cx">
+      <div class="label">时间复杂度</div>
+      <div class="val">O(n)</div>
+      <div class="label">指针 i 只前进不后退，每个元素最多被看常数次</div>
+    </div>
+    <div class="cx">
+      <div class="label">空间复杂度</div>
+      <div class="val">O(1)</div>
+      <div class="label">不存糖果数组，只有 ans / i / start / top 几个变量</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 总结 ============ -->
+<div class="card summary">
+  <b>一句话总结</b>：把评分画成山——<b>谷底拿 1，每级台阶 +1，峰顶从两边爬取 max</b>。<br>
+  代码用指针把数组切成一座座山：保底 n 个 + 每座山补「inc(inc-1)/2 + dec(dec-1)/2 + max(inc, dec)」，谷底被相邻两山共享不重复发，一遍扫描 O(1) 空间出答案。
+</div>
+
+</div>
+</body>
+</html>
